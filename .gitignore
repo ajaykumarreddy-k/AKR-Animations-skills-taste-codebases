@@ -1,0 +1,7 @@
+node_modules/
+work/
+output/
+captured/
+assets/
+previews/
+.DS_Store

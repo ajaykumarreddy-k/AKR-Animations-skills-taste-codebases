@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3D-View Any Site — Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #F9FBFB 0%, #F2F3F6 100%);
+      color: #111114;
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 48px 20px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 17, 20, 0.08);
+      border-radius: 999px;
+      padding: 6px 14px 6px 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+    }
+    .pill-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #111114;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .sub {
+      color: #6B6C74;
+      font-size: 15px;
+      margin-top: 6px;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 17, 20, 0.08);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(17, 17, 20, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #55565E;
+      letter-spacing: 0.02em;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(17, 17, 20, 0.12);
+      background: #FAFAFC;
+      font-family: inherit;
+      font-size: 14px;
+      color: #111114;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: #111114;
+      background: #FFFFFF;
+    }
+    .btn {
+      margin-top: 4px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: none;
+      background: #111114;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .logs {
+      background: #111114;
+      color: #E2E4E9;
+      border-radius: 16px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      max-height: 220px;
+      overflow-y: auto;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .result {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    video {
+      width: 100%;
+      border-radius: 16px;
+      background: #000;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+    }
+    .dl-btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: #111114;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div>
+      <div class="pill"><span class="pill-dot">3D</span> 3D-VIEW ANY SITE</div>
+      <h1 style="margin-top: 14px;">Turn any website into a 3D fly-through film.</h1>
+      <p class="sub">Paste a link, customize your closing taglines, and render a studio-grade H.264 MP4.</p>
+    </div>
+
+    <form class="card" id="render-form">
+      <div class="field">
+        <label for="url">Website URL</label>
+        <input id="url" type="url" placeholder="https://example.com" required />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="brand">Brand Name (optional, auto-detected)</label>
+          <input id="brand" type="text" placeholder="e.g. AJAY KUMAR REDDY K." />
+        </div>
+        <div class="field">
+          <label for="fps">Render Quality</label>
+          <select id="fps">
+            <option value="60" selected>60 FPS (Final Production)</option>
+            <option value="30">30 FPS (Fast Draft)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="line1">Closing Line 1</label>
+          <input id="line1" type="text" value="BUILT IN SILENCE." />
+        </div>
+        <div class="field">
+          <label for="line2">Closing Line 2</label>
+          <input id="line2" type="text" value="DESIGNED TO RESONATE." />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="italic">Italic Tagline (Instrument Serif)</label>
+        <input id="italic" type="text" value="Engineering intelligence into experiences." />
+      </div>
+
+      <button class="btn" id="submit-btn" type="submit">Generate 3D Film</button>
+    </form>
+
+    <div class="logs" id="logs"></div>
+
+    <div class="card result" id="result">
+      <video id="video-player" controls autoplay loop muted playsinline></video>
+      <a class="dl-btn" id="download-link" href="#">Download MP4</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('render-form');
+    const btn = document.getElementById('submit-btn');
+    const logs = document.getElementById('logs');
+    const result = document.getElementById('result');
+    const player = document.getElementById('video-player');
+    const dl = document.getElementById('download-link');
+
+    const appendLog = (text) => {
+      logs.style.display = 'block';
+      logs.textContent += text + '\n';
+      logs.scrollTop = logs.scrollHeight;
+    };
+
+    const es = new EventSource('/api/events');
+    es.addEventListener('status', (e) => {
+      const { busy } = JSON.parse(e.data);
+      btn.disabled = busy;
+      btn.textContent = busy ? 'Rendering 3D Film...' : 'Generate 3D Film';
+    });
+    es.addEventListener('log', (e) => {
+      const { line } = JSON.parse(e.data);
+      appendLog(line);
+    });
+    es.addEventListener('done', (e) => {
+      const { videoUrl, downloadUrl, filename } = JSON.parse(e.data);
+      appendLog('Completed: ' + filename);
+      result.style.display = 'flex';
+      player.src = videoUrl;
+      dl.href = downloadUrl;
+      dl.download = filename;
+    });
+    es.addEventListener('error', (e) => {
+      if (e.data) appendLog('ERROR: ' + JSON.parse(e.data).message);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      logs.textContent = '';
+      result.style.display = 'none';
+      const payload = {
+        url: document.getElementById('url').value,
+        brand: document.getElementById('brand').value,
+        fps: Number(document.getElementById('fps').value),
+        line1: document.getElementById('line1').value,
+        line2: document.getElementById('line2').value,
+        italic: document.getElementById('italic').value,
+      };
+      const res = await fetch('/api/render', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        appendLog('Error: ' + err.error);
+      }
+    });
+  </script>
+</body>
+</html>

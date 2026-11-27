@@ -1,0 +1,19 @@
+{
+  "name": "3d-view-any-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "3d-view": "./make-video.mjs"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "cli": "node make-video.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.52.0",
+    "three": "^0.175.0"
+  }
+}
