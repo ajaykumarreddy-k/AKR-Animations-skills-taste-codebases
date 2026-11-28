@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Apple In — Customizable Motion Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <style>
+    html,
+    body {
+      height: 100%;
+      background: #07090e;
+      color: #edf1f7;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+
+    .app {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      height: 100vh;
+    }
+
+    .sidebar {
+      background: #0d1017;
+      border-right: 1px solid #1e2433;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sb-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid #1b2130;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0f131c;
+    }
+
+    .sidebar h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: #7f8ba3;
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .sub code {
+      background: #1a2132;
+      color: #93c5fd;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 16px;
+      background: #0d1017;
+      border-bottom: 1px solid #1b2130;
+    }
+
+    .tab-btn {
+      background: #151a26;
+      color: #8f9bb3;
+      border: 1px solid #232b3e;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+
+    .tab-btn:hover {
+      color: #e2e8f0;
+      border-color: #33405c;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+
+    .sb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sb-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sb-scroll::-webkit-scrollbar-track {
+      background: #0d1017;
+    }
+
+    .sb-scroll::-webkit-scrollbar-thumb {
+      background: #262f44;
+      border-radius: 99px;
+    }
+
+    .sb-scroll::-webkit-scrollbar-thumb:hover {
+      background: #37435f;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .card {
+      background: #131823;
+      border: 1px solid #202738;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+
+    .card-title {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7c89a3;
+      font-weight: 600;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: #9aa7c0;
+      font-weight: 500;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .row3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: #0a0d14;
+      color: #eef2f8;
+      border: 1px solid #252e42;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #252e42;
+      border-radius: 8px;
+      background: #0a0d14;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    button {
+      background: #1b2232;
+      color: #e2e8f0;
+      border: 1px solid #2a344c;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+
+    button:hover {
+      background: #232c40;
+      border-color: #3a4766;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+      padding: 10px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+
+    button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    button.primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .sb-foot {
+      padding: 12px 16px 14px;
+      border-top: 1px solid #1b2130;
+      background: #0f131c;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-item {
+      background: #0e121b;
+      border: 1px solid #222a3d;
+      border-radius: 9px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+
+    .slot-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #dbe4f3;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 28px;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 42%, #131927 0%, #07090e 72%);
+    }
+
+    .viewport {
+      width: 100%;
+      max-width: 940px;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      position: relative;
+      background: var(--gutter-bg);
+    }
+
+    .transport {
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #111520;
+      border: 1px solid #202738;
+      border-radius: 12px;
+      padding: 9px 14px;
+    }
+
+
+    .transport input[type="range"] {
+      flex: 1;
+      accent-color: #3b82f6;
+    }
+
+    .time-readout {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: #9fb0cc;
+      min-width: 96px;
+      text-align: right;
+    }
+
+    .sections {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 940px;
+      justify-content: center;
+    }
+
+    .sections button {
+      padding: 6px 11px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: #121723;
+      border-color: #232c40;
+    }
+
+    .sections button:hover {
+      background: #1d2538;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .log {
+      background: #080a10;
+      border: 1px solid #1b2232;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 10.5px;
+      color: #8b99b3;
+      max-height: 76px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    a.dl-link {
+      display: none;
+      text-align: center;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  </style>
+  <script src="/vendor/gsap.min.js"></script>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+        <div class="sb-head">
+          <div>
+            <h1>Apple In Studio</h1>
+            <p class="sub">Wrap words in <code>*asterisks*</code> for accent gradient.</p>
+          </div>
+          <button id="reset-btn" title="Reset everything to Apple MacBook Air M3 preset">Reset</button>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="texts">Texts</button>
+          <button class="tab-btn" data-tab="theme">Colors &amp; BG</button>
+          <button class="tab-btn" data-tab="products">Products</button>
+        </div>
+
+        <div class="sb-scroll">
+
+          <!-- TAB 1: TEXTS -->
+          <div id="tab-texts" class="tab-pane active">
+            <div class="card">
+              <div class="card-title">Section A · Intro</div>
+              <div class="row">
+                <div class="field"><label>Line 1</label><input data-text="intro1" type="text" /></div>
+                <div class="field"><label>Line 2</label><input data-text="intro2" type="text" /></div>
+              </div>
+              <div class="row">
+                <div class="field"><label>Line 3</label><input data-text="intro3" type="text" /></div>
+                <div class="field"><label>Line 4</label><input data-text="intro4" type="text" /></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Section B · Display &amp; Color</div>
+              <div class="field"><label>Sizes</label><input data-text="sizes" type="text" /></div>
+              <div class="field"><label>Retina</label><input data-text="retina" type="text" /></div>
+              <div class="field"><label>Color</label><input data-text="color" type="text" /></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Section C &amp; D · Chip, Apps &amp; Battery</div>
+              <div class="field"><label>Chip Intro</label><input data-text="supercharged" type="text" /></div>
+              <div class="field"><label>Apps</label><input data-text="apps" type="text" /></div>
+              <div class="row3">
+                <div class="field"><label>Prefix</label><input data-text="batPrefix" type="text" /></div>
+                <div class="field"><label>Start #</label><input data-text="batStart" type="number" /></div>
+                <div class="field"><label>End #</label><input data-text="batEnd" type="number" /></div>
+              </div>
+              <div class="field"><label>Suffix</label><input data-text="batSuffix" type="text" /></div>
+              <div class="field"><label>Footnote</label><input data-text="batFootnote" type="text" /></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Section E, F, G · Camera, Ports &amp; Reveal</div>
+              <div class="row">
+                <div class="field"><label>Camera 1</label><input data-text="advCamera" type="text" /></div>
+                <div class="field"><label>Camera 2</label><input data-text="andSound" type="text" /></div>
+              </div>
+              <div class="field"><label>FaceTime</label><input data-text="facetime" type="text" /></div>
+              <div class="field"><label>Spatial Audio</label><input data-text="spatial" type="text" /></div>
+              <div class="field"><label>Connections</label><input data-text="connections" type="text" /></div>
+              <div class="row">
+                <div class="field"><label>Ports 1</label><input data-text="thunderbolt" type="text" /></div>
+                <div class="field"><label>Ports 2</label><input data-text="headphone" type="text" /></div>
+              </div>
+              <div class="row">
+                <div class="field"><label>MagSafe</label><input data-text="magsafe" type="text" /></div>
+                <div class="field"><label>Closing Brand</label><input data-text="closingBrand" type="text" /></div>
+              </div>
+              <div class="row" style="align-items:center;">
+                <label style="font-size:12px; display:flex; align-items:center; gap:6px;">
+                  <input id="show-logo" type="checkbox" checked /> Show End Logo
+                </label>
+                <input id="logo-file" type="file" accept="image/*" style="font-size:11px;" />
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: COLORS & BG -->
+          <div id="tab-theme" class="tab-pane">
+            <div class="card">
+              <div class="card-title">Typography &amp; Panel Colors</div>
+              <div class="row3">
+                <div class="field"><label>Panel BG</label><input data-theme="panelBg" type="color" /></div>
+                <div class="field"><label>Gutter BG</label><input data-theme="gutterBg" type="color" /></div>
+                <div class="field"><label>Text Color</label><input data-theme="textColor" type="color" /></div>
+              </div>
+              <div class="row3">
+                <div class="field"><label>Accent Start</label><input data-theme="accentStart" type="color" /></div>
+                <div class="field"><label>Accent Mid</label><input data-theme="accentMid" type="color" /></div>
+                <div class="field"><label>Accent End</label><input data-theme="accentEnd" type="color" /></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Custom Background Image / Video</div>
+              <div class="field">
+                <label>Background Mode</label>
+                <select id="bg-type">
+                  <option value="none">Solid Panel Color</option>
+                  <option value="image">Custom Image</option>
+                  <option value="video">Custom Video</option>
+                </select>
+              </div>
+              <div class="field"><label>Upload BG Media</label><input id="bg-file" type="file" accept="image/*,video/*"
+                  style="font-size:11px;" /></div>
+              <div class="field"><label>Or Media URL</label><input id="bg-url" type="text"
+                  placeholder="/uploads/... or https://..." /></div>
+              <div class="field"><label>BG Dim Opacity (<span id="bg-dim-val">0.35</span>)</label><input
+                  id="bg-dim-range" type="range" min="0" max="0.85" step="0.05" value="0.35" /></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Soundtrack</div>
+              <select id="audio-mode">
+                <option value="preset">Original Apple Preset Audio</option>
+                <option value="custom">Custom Audio File</option>
+                <option value="mute">Muted</option>
+              </select>
+              <input id="audio-file" type="file" accept="audio/*" style="font-size:11px;" />
+            </div>
+          </div>
+
+          <!-- TAB 3: PRODUCTS -->
+          <div id="tab-products" class="tab-pane">
+            <div class="card">
+              <div class="card-title">Swap or Remove Any Product Shot</div>
+              <div id="product-slots" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+
+          </div>
+
+          <!-- EXPORT FOOTER -->
+          <div class="sb-foot">
+            <div class="row" style="align-items:center;">
+              <select id="res-select">
+                <option value="736x414">736 × 414 (1:1 Ref)</option>
+                <option value="1280x720">1280 × 720 (720p HD)</option>
+                <option value="1920x1080">1920 × 1080 (1080p FHD)</option>
+              </select>
+              <button id="export-btn" class="primary">Export MP4</button>
+            </div>
+            <a id="dl-link" class="dl-link" href="#" download>Download MP4</a>
+            <div id="log" class="log">Loading assets...</div>
+          </div>
+    </aside>
+
+    <main class="main">
+      <div id="viewport" class="viewport">
+        <div id="wrap" class="apple-stage-wrap">
+          <div id="stage" class="apple-stage">
+            <img id="bg-img" class="bg-media-layer" alt="" />
+            <video id="bg-video" class="bg-media-layer" muted loop playsinline preload="auto"></video>
+            <div id="bg-dim"></div>
+            <canvas id="gl-back" class="gl-layer" width="736" height="414"></canvas>
+            <div id="panels-root"></div>
+            <canvas id="gl-front" class="gl-layer" width="736" height="414"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="play-btn">Play</button>
+        <input id="scrubber" type="range" min="0" max="53.25" step="0.01" value="0" />
+        <span id="time-readout" class="time-readout">0.00 / 53.25s</span>
+      </div>
+
+      <div class="sections">
+        <button data-t="0">A · Intro</button>
+        <button data-t="6.64">B · Sizes</button>
+        <button data-t="11.71">B2 · Display</button>
+        <button data-t="18.62">C · M3 Chip</button>
+        <button data-t="21.39">D · Apps</button>
+        <button data-t="24.92">D2 · Battery</button>
+        <button data-t="30.88">E · Camera</button>
+        <button data-t="34.95">E2 · Audio</button>
+        <button data-t="38.90">F · Ports</button>
+        <button data-t="45.98">G · Reveal</button>
+      </div>
+      <audio id="bg-audio" src="/assets/audio.m4a" preload="auto"></audio>
+    </main>
+  </div>
+
+  <script type="module">
+    import { DEFAULT_CONFIG, PRODUCT_SLOTS, mergeConfig } from '/src/config.js';
+    import { AppleStyleEngine } from '/src/engine.js';
+
+    const viewport = document.getElementById('viewport');
+    const wrap = document.getElementById('wrap');
+    const stage = document.getElementById('stage');
+    const bgImg = document.getElementById('bg-img');
+    const bgVideo = document.getElementById('bg-video');
+    const bgDim = document.getElementById('bg-dim');
+    const canvasBack = document.getElementById('gl-back');
+    const canvasFront = document.getElementById('gl-front');
+    const panelsEl = document.getElementById('panels-root');
+    const playBtn = document.getElementById('play-btn');
+    const scrubber = document.getElementById('scrubber');
+    const timeReadout = document.getElementById('time-readout');
+    const audio = document.getElementById('bg-audio');
+    const logEl = document.getElementById('log');
+    const exportBtn = document.getElementById('export-btn');
+    const dlLink = document.getElementById('dl-link');
+    const resSelect = document.getElementById('res-select');
+
+    let state = mergeConfig(DEFAULT_CONFIG);
+
+    function fitStage() {
+      const rect = viewport.getBoundingClientRect();
+      wrap.style.width = `${rect.width}px`;
+      wrap.style.height = `${rect.height}px`;
+      stage.style.transform = `scale(${Math.min(rect.width / 736, rect.height / 414)})`;
+    }
+    new ResizeObserver(fitStage).observe(viewport);
+    fitStage();
+
+    const engine = new AppleStyleEngine({ stageEl: stage, panelsEl, canvasBack, canvasFront, gsap: window.gsap });
+    await engine.init();
+    logEl.textContent = 'Ready. Customize anything or Export MP4.';
+
+    async function uploadFile(file) {
+      const buf = await file.arrayBuffer();
+      const res = await fetch('/api/upload-media', {
+        method: 'POST',
+        headers: { 'x-filename': encodeURIComponent(file.name), 'Content-Type': 'application/octet-stream' },
+        body: buf,
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Upload failed');
+      return json.url;
+    }
+
+    function applyBgLayer() {
+      const t = state.theme;
+      bgImg.style.display = 'none';
+      bgVideo.style.display = 'none';
+      bgDim.style.opacity = '0';
+      if (t.bgType === 'image' && t.bgUrl) {
+        bgImg.src = t.bgUrl;
+        bgImg.style.display = 'block';
+        bgDim.style.opacity = String(t.bgDimOpacity);
+      } else if (t.bgType === 'video' && t.bgUrl) {
+        if (bgVideo.src !== location.origin + t.bgUrl && bgVideo.src !== t.bgUrl) bgVideo.src = t.bgUrl;
+        bgVideo.style.display = 'block';
+        bgDim.style.opacity = String(t.bgDimOpacity);
+      }
+      if (t.audioMode === 'mute') audio.muted = true;
+      else if (t.audioMode === 'custom' && t.audioUrl) { audio.muted = false; audio.src = t.audioUrl; }
+      else { audio.muted = false; if (!audio.src.endsWith('/assets/audio.m4a')) audio.src = '/assets/audio.m4a'; }
+    }
+
+    let compileTimer = null;
+    function scheduleCompile() {
+      clearTimeout(compileTimer);
+      compileTimer = setTimeout(async () => {
+        applyBgLayer();
+        await engine.compile(state);
+      }, 90);
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // Populate text & theme inputs
+    function syncInputsFromState() {
+      document.querySelectorAll('[data-text]').forEach((el) => {
+        el.value = state.texts[el.dataset.text] ?? '';
+      });
+      document.querySelectorAll('[data-theme]').forEach((el) => {
+        el.value = state.theme[el.dataset.theme] ?? '#000000';
+      });
+      document.getElementById('show-logo').checked = Boolean(state.texts.showEndLogo);
+      document.getElementById('bg-type').value = state.theme.bgType;
+      document.getElementById('bg-url').value = state.theme.bgUrl;
+      document.getElementById('bg-dim-range').value = String(state.theme.bgDimOpacity);
+      document.getElementById('bg-dim-val').textContent = String(state.theme.bgDimOpacity);
+      document.getElementById('audio-mode').value = state.theme.audioMode;
+      renderProductSlots();
+    }
+
+    document.querySelectorAll('[data-text]').forEach((el) => {
+      el.addEventListener('input', () => {
+        state.texts[el.dataset.text] = el.type === 'number' ? Number(el.value) : el.value;
+        scheduleCompile();
+      });
+    });
+    document.querySelectorAll('[data-theme]').forEach((el) => {
+      el.addEventListener('input', () => {
+        state.theme[el.dataset.theme] = el.value;
+        scheduleCompile();
+      });
+    });
+
+    document.getElementById('show-logo').addEventListener('change', (e) => {
+      state.texts.showEndLogo = e.target.checked;
+      scheduleCompile();
+    });
+    document.getElementById('logo-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.texts.customLogoUrl = await uploadFile(f);
+      scheduleCompile();
+    });
+
+    document.getElementById('bg-type').addEventListener('change', (e) => {
+      state.theme.bgType = e.target.value;
+      scheduleCompile();
+    });
+    document.getElementById('bg-url').addEventListener('input', (e) => {
+      state.theme.bgUrl = e.target.value.trim();
+      scheduleCompile();
+    });
+    document.getElementById('bg-dim-range').addEventListener('input', (e) => {
+      state.theme.bgDimOpacity = Number(e.target.value);
+      document.getElementById('bg-dim-val').textContent = e.target.value;
+      applyBgLayer();
+    });
+    document.getElementById('bg-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.theme.bgUrl = await uploadFile(f);
+      state.theme.bgType = f.type.startsWith('video/') ? 'video' : 'image';
+      document.getElementById('bg-type').value = state.theme.bgType;
+      document.getElementById('bg-url').value = state.theme.bgUrl;
+      scheduleCompile();
+    });
+
+    document.getElementById('audio-mode').addEventListener('change', (e) => {
+      state.theme.audioMode = e.target.value;
+      applyBgLayer();
+    });
+    document.getElementById('audio-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.theme.audioUrl = await uploadFile(f);
+      state.theme.audioMode = 'custom';
+      document.getElementById('audio-mode').value = 'custom';
+      applyBgLayer();
+    });
+
+    function renderProductSlots() {
+      const box = document.getElementById('product-slots');
+      box.innerHTML = '';
+      for (const slot of PRODUCT_SLOTS) {
+        const cur = state.products[slot.id] || { mode: 'preset', url: '' };
+        const div = document.createElement('div');
+        div.className = 'slot-item';
+        div.innerHTML = `
+          <div class="slot-label">${slot.label}</div>
+          <select class="slot-mode">
+            <option value="preset" ${cur.mode === 'preset' ? 'selected' : ''}>Default Apple Preset</option>
+            <option value="image" ${cur.mode === 'image' ? 'selected' : ''}>Custom Image</option>
+            <option value="video" ${cur.mode === 'video' ? 'selected' : ''}>Custom Video</option>
+            <option value="none" ${cur.mode === 'none' ? 'selected' : ''}>Removed (Hidden)</option>
+          </select>
+          <div class="slot-custom" style="display:${cur.mode === 'image' || cur.mode === 'video' ? 'flex' : 'none'}; flex-direction:column; gap:5px;">
+            <input type="file" class="slot-file" accept="${cur.mode === 'video' ? 'video/*' : 'image/*'}" style="font-size:11px;" />
+            <input type="text" class="slot-url" value="${cur.url || ''}" placeholder="Or paste media URL..." />
+          </div>
+        `;
+        const sel = div.querySelector('.slot-mode');
+        const customBox = div.querySelector('.slot-custom');
+        const fileIn = div.querySelector('.slot-file');
+        const urlIn = div.querySelector('.slot-url');
+
+        sel.addEventListener('change', () => {
+          state.products[slot.id].mode = sel.value;
+          customBox.style.display = (sel.value === 'image' || sel.value === 'video') ? 'flex' : 'none';
+          fileIn.accept = sel.value === 'video' ? 'video/*' : 'image/*';
+          scheduleCompile();
+        });
+        urlIn.addEventListener('input', () => {
+          state.products[slot.id].url = urlIn.value.trim();
+          scheduleCompile();
+        });
+        fileIn.addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const uploaded = await uploadFile(f);
+          state.products[slot.id].url = uploaded;
+          state.products[slot.id].mode = f.type.startsWith('video/') ? 'video' : 'image';
+          sel.value = state.products[slot.id].mode;
+          urlIn.value = uploaded;
+          scheduleCompile();
+        });
+        box.appendChild(div);
+      }
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      state = mergeConfig(DEFAULT_CONFIG);
+      syncInputsFromState();
+      scheduleCompile();
+    });
+
+    syncInputsFromState();
+
+    // Playback & Scrubbing
+    let playing = false;
+    let lastTs = 0;
+    let curT = 0;
+
+    function updateUI(t) {
+      curT = t;
+      engine.seek(t);
+      scrubber.value = String(t.toFixed(2));
+      timeReadout.textContent = `${t.toFixed(2)} / 53.25s`;
+    }
+
+    function tick(now) {
+      if (!playing) return;
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      let next = curT + dt;
+      if (next >= engine.getDuration()) {
+        next = 0;
+        audio.currentTime = 0;
+      }
+      updateUI(next);
+      requestAnimationFrame(tick);
+    }
+
+    function setPlaying(p) {
+      playing = p;
+      playBtn.textContent = p ? 'Pause' : 'Play';
+      if (p) {
+        lastTs = performance.now();
+        audio.currentTime = curT;
+        audio.play().catch(() => { });
+        if (state.theme.bgType === 'video') bgVideo.play().catch(() => { });
+        requestAnimationFrame(tick);
+      } else {
+        audio.pause();
+        bgVideo.pause();
+      }
+    }
+
+    playBtn.addEventListener('click', () => setPlaying(!playing));
+    scrubber.addEventListener('input', () => {
+      const t = parseFloat(scrubber.value);
+      if (playing) setPlaying(false);
+      if (state.theme.bgType === 'video' && bgVideo.duration > 0) bgVideo.currentTime = t % bgVideo.duration;
+      updateUI(t);
+    });
+    document.querySelectorAll('[data-t]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = parseFloat(btn.dataset.t);
+        updateUI(t);
+        if (playing) audio.currentTime = t;
+      });
+    });
+
+    // Export SSE
+    const sse = new EventSource('/api/events');
+    sse.addEventListener('log', (e) => {
+      logEl.textContent += `\n${JSON.parse(e.data).line}`;
+      logEl.scrollTop = logEl.scrollHeight;
+    });
+    sse.addEventListener('status', (e) => {
+      exportBtn.disabled = JSON.parse(e.data).busy;
+    });
+    sse.addEventListener('done', (e) => {
+      const { downloadUrl, filename } = JSON.parse(e.data);
+      dlLink.href = downloadUrl;
+      dlLink.download = filename;
+      dlLink.style.display = 'block';
+      logEl.textContent += `\nDone -> ${filename}`;
+    });
+    sse.addEventListener('error', (e) => {
+      if (!e.data) return;
+      logEl.textContent += `\nError: ${JSON.parse(e.data).message}`;
+    });
+
+    exportBtn.addEventListener('click', async () => {
+      dlLink.style.display = 'none';
+      logEl.textContent = 'Starting deterministic export...';
+      const [width, height] = resSelect.value.split('x').map(Number);
+      await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ width, height, fps: 29.97, config: state }),
+      });
+    });
+  </script>
+</body>
+
+</html>

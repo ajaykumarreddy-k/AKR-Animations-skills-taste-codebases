@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MacBook Air M3 — Deterministic Render</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+  <style>
+    html, body { width: 100%; height: 100%; background: #CBCBCB; overflow: hidden; }
+  </style>
+  <script src="/vendor/gsap.min.js"></script>
+</head>
+<body>
+  <div id="wrap" class="apple-stage-wrap">
+    <div id="stage" class="apple-stage">
+      <canvas id="gl-back" class="gl-layer" width="736" height="414"></canvas>
+      <div id="panels-root"></div>
+      <canvas id="gl-front" class="gl-layer" width="736" height="414"></canvas>
+    </div>
+  </div>
+  <script type="module">
+    import { AppleStyleEngine } from '/src/engine.js';
+
+    const wrap = document.getElementById('wrap');
+    const stage = document.getElementById('stage');
+    const canvasBack = document.getElementById('gl-back');
+    const canvasFront = document.getElementById('gl-front');
+    const panelsEl = document.getElementById('panels-root');
+
+    function layout(w, h) {
+      wrap.style.width = `${w}px`;
+      wrap.style.height = `${h}px`;
+      const scale = Math.min(w / 736, h / 414);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    layout(window.innerWidth, window.innerHeight);
+
+    const engine = new AppleStyleEngine({
+      stageEl: stage,
+      panelsEl,
+      canvasBack,
+      canvasFront,
+      gsap: window.gsap,
+    });
+
+    window.__APPLE_READY__ = false;
+    await document.fonts.load('600 48px AppleDisplay');
+    await engine.init();
+    window.__APPLE_READY__ = true;
+
+    window.setupRender = ({ width = 736, height = 414 } = {}) => {
+      layout(width, height);
+    };
+    window.seekFrame = (t) => {
+      engine.seek(t);
+    };
+    window.getDuration = () => engine.getDuration();
+  </script>
+</body>
+</html>

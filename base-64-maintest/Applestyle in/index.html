@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Apple MacBook Air M3 — Motion Recreation Studio</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+  <style>
+    html, body {
+      height: 100%;
+      background: #0d0f14;
+      color: #e8ecf2;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: 100vh;
+    }
+    .sidebar {
+      background: #141720;
+      border-right: 1px solid #242938;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .sidebar h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .sub { font-size: 12px; color: #8c95a8; line-height: 1.4; }
+    .card {
+      background: #1a1e2a;
+      border: 1px solid #262c3d;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8c95a8; font-weight: 600; }
+    .sections { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    button {
+      background: #242a3a;
+      color: #e8ecf2;
+      border: 1px solid #323a50;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #2d3549; }
+    button.primary {
+      background: linear-gradient(90deg, #3e72ff, #0d41d1);
+      border-color: transparent;
+      font-weight: 600;
+      padding: 10px;
+    }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    select {
+      background: #12151e;
+      color: #e8ecf2;
+      border: 1px solid #2b3245;
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+    .main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 16px;
+      background: #0a0c10;
+    }
+    .viewport {
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      border: 1px solid #242938;
+      position: relative;
+      background: #CBCBCB;
+    }
+    .transport {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #141720;
+      border: 1px solid #242938;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .transport input[type="range"] { flex: 1; accent-color: #3e72ff; }
+    .time-readout { font-size: 12px; font-variant-numeric: tabular-nums; color: #b7c0d2; min-width: 96px; text-align: right; }
+    .log {
+      background: #0e1017;
+      border: 1px solid #222737;
+      border-radius: 7px;
+      padding: 8px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      color: #9ba5ba;
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    a.dl-link {
+      display: none;
+      text-align: center;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  </style>
+  <script src="/vendor/gsap.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div>
+        <h1>MacBook Air M3 Studio</h1>
+        <p class="sub">1:1 Modular WebGL2 + GSAP recreation (53.25s @ 29.97 FPS)</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Sections (A – G)</div>
+        <div class="sections">
+          <button data-t="0">A · Intro</button>
+          <button data-t="6.64">B · Sizes</button>
+          <button data-t="11.71">B2 · Display</button>
+          <button data-t="18.89">C · M3 Chip</button>
+          <button data-t="21.39">D · Apps</button>
+          <button data-t="24.86">D2 · Battery</button>
+          <button data-t="31.20">E · Camera</button>
+          <button data-t="35.14">E2 · Audio</button>
+          <button data-t="38.94">F · Ports</button>
+          <button data-t="46.11">G · Reveal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Render &amp; Export</div>
+        <label style="font-size:12px; color:#b7c0d2;">Resolution</label>
+        <select id="res-select">
+          <option value="736x414">736 × 414 (Reference 1:1)</option>
+          <option value="1280x720">1280 × 720 (720p HD)</option>
+          <option value="1920x1080">1920 × 1080 (1080p Full HD)</option>
+        </select>
+        <button id="export-btn" class="primary">Export MP4</button>
+        <a id="dl-link" class="dl-link" href="#" download>Download MP4</a>
+        <div id="log" class="log">Loading assets...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="viewport" class="viewport">
+        <div id="wrap" class="apple-stage-wrap">
+          <div id="stage" class="apple-stage">
+            <canvas id="gl-back" class="gl-layer" width="736" height="414"></canvas>
+            <div id="panels-root"></div>
+            <canvas id="gl-front" class="gl-layer" width="736" height="414"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="play-btn">Play</button>
+        <input id="scrubber" type="range" min="0" max="53.25" step="0.01" value="0" />
+        <span id="time-readout" class="time-readout">0.00 / 53.25s</span>
+      </div>
+      <audio id="bg-audio" src="/assets/audio.m4a" preload="auto"></audio>
+    </main>
+  </div>
+
+  <script type="module">
+    import { AppleStyleEngine } from '/src/engine.js';
+
+    const viewport = document.getElementById('viewport');
+    const wrap = document.getElementById('wrap');
+    const stage = document.getElementById('stage');
+    const canvasBack = document.getElementById('gl-back');
+    const canvasFront = document.getElementById('gl-front');
+    const panelsEl = document.getElementById('panels-root');
+    const playBtn = document.getElementById('play-btn');
+    const scrubber = document.getElementById('scrubber');
+    const timeReadout = document.getElementById('time-readout');
+    const audio = document.getElementById('bg-audio');
+    const logEl = document.getElementById('log');
+    const exportBtn = document.getElementById('export-btn');
+    const dlLink = document.getElementById('dl-link');
+    const resSelect = document.getElementById('res-select');
+
+    function fitStage() {
+      const rect = viewport.getBoundingClientRect();
+      wrap.style.width = `${rect.width}px`;
+      wrap.style.height = `${rect.height}px`;
+      const scale = Math.min(rect.width / 736, rect.height / 414);
+      stage.style.transform = `scale(${scale})`;
+    }
+    new ResizeObserver(fitStage).observe(viewport);
+    fitStage();
+
+    const engine = new AppleStyleEngine({
+      stageEl: stage,
+      panelsEl,
+      canvasBack,
+      canvasFront,
+      gsap: window.gsap,
+    });
+
+    await engine.init();
+    logEl.textContent = 'Ready. Press Play or Export MP4.';
+
+    let playing = false;
+    let lastTs = 0;
+    let curT = 0;
+
+    function updateUI(t) {
+      curT = t;
+      engine.seek(t);
+      scrubber.value = String(t.toFixed(2));
+      timeReadout.textContent = `${t.toFixed(2)} / 53.25s`;
+    }
+
+    function tick(now) {
+      if (!playing) return;
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      let next = curT + dt;
+      if (next >= engine.getDuration()) {
+        next = 0;
+        audio.currentTime = 0;
+      }
+      updateUI(next);
+      requestAnimationFrame(tick);
+    }
+
+    function setPlaying(state) {
+      playing = state;
+      playBtn.textContent = state ? 'Pause' : 'Play';
+      if (state) {
+        lastTs = performance.now();
+        audio.currentTime = curT;
+        audio.play().catch(() => {});
+        requestAnimationFrame(tick);
+      } else {
+        audio.pause();
+      }
+    }
+
+    playBtn.addEventListener('click', () => setPlaying(!playing));
+    scrubber.addEventListener('input', () => {
+      const t = parseFloat(scrubber.value);
+      if (playing) setPlaying(false);
+      updateUI(t);
+    });
+
+    document.querySelectorAll('[data-t]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = parseFloat(btn.dataset.t);
+        updateUI(t);
+        if (playing) audio.currentTime = t;
+      });
+    });
+
+    const sse = new EventSource('/api/events');
+    sse.addEventListener('log', (e) => {
+      const { line } = JSON.parse(e.data);
+      logEl.textContent += `\n${line}`;
+      logEl.scrollTop = logEl.scrollHeight;
+    });
+    sse.addEventListener('status', (e) => {
+      const { busy } = JSON.parse(e.data);
+      exportBtn.disabled = busy;
+    });
+    sse.addEventListener('done', (e) => {
+      const { downloadUrl, filename } = JSON.parse(e.data);
+      dlLink.href = downloadUrl;
+      dlLink.download = filename;
+      dlLink.style.display = 'block';
+      logEl.textContent += `\nDone -> ${filename}`;
+    });
+    sse.addEventListener('error', (e) => {
+      if (!e.data) return;
+      const { message } = JSON.parse(e.data);
+      logEl.textContent += `\nError: ${message}`;
+    });
+
+    exportBtn.addEventListener('click', async () => {
+      dlLink.style.display = 'none';
+      logEl.textContent = 'Starting deterministic export...';
+      const [width, height] = resSelect.value.split('x').map(Number);
+      await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ width, height, fps: 29.97 }),
+      });
+    });
+  </script>
+</body>
+</html>

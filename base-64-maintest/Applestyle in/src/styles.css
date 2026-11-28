@@ -1,0 +1,106 @@
+@font-face {
+  font-family: 'AppleDisplay';
+  src: url('/vendor/fonts/Inter-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.apple-stage-wrap {
+  position: relative;
+  overflow: hidden;
+  background: #CBCBCB;
+  font-family: 'AppleDisplay', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.apple-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 736px;
+  height: 414px;
+  transform-origin: top left;
+  background: #CBCBCB;
+  overflow: hidden;
+}
+
+.gl-layer {
+  position: absolute;
+  inset: 0;
+  width: 736px;
+  height: 414px;
+  pointer-events: none;
+}
+
+#gl-back { z-index: 8; }
+#panels-root {
+  position: absolute;
+  inset: 0;
+  width: 736px;
+  height: 414px;
+  pointer-events: none;
+}
+#gl-front { z-index: 30; }
+
+.mod-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.ty-phrase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  line-height: 1.28;
+  color: #1D1D1F;
+  text-align: center;
+  letter-spacing: -0.032em;
+  font-variation-settings: "opsz" 32;
+  will-change: transform, opacity;
+}
+
+.ty-word {
+  display: inline-block;
+  padding: 0.14em 0.04em;
+  margin: -0.14em -0.04em;
+  color: #1D1D1F;
+}
+
+.ty-muted {
+  color: #1D1D1F;
+}
+
+.ty-blue {
+  background: linear-gradient(90deg, #7AB8FF 0%, #3E72FF 52%, #1145D4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ty-footnote {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 400;
+  color: #6E6E73;
+  letter-spacing: 0;
+}
