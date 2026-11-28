@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kinetic Typography Engine — Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0D0D0F; color: #F4F4F6;
+    font-family: 'Google Sans', 'Plus Jakarta Sans', system-ui, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    height: 58px; border-bottom: 1px solid #24242A; background: #141418;
+    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .title { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+  .controls-top { display: flex; gap: 10px; align-items: center; }
+  select, button {
+    background: #1D1D24; color: #F4F4F6; border: 1px solid #2E2E38;
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; font-family: inherit; cursor: pointer;
+  }
+  button.primary { background: #FFFFFF; color: #000000; border-color: #FFFFFF; font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  main { flex: 1; display: grid; grid-template-columns: 380px 1fr; overflow: hidden; }
+  aside {
+    border-right: 1px solid #24242A; background: #141418; padding: 16px;
+    display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+  }
+  label { font-size: 12px; color: #9898A6; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  textarea {
+    background: #0D0D0F; color: #FFFFFF; border: 1px solid #2E2E38;
+    border-radius: 10px; padding: 12px; font-family: inherit; font-size: 14px; line-height: 1.5;
+    resize: vertical; outline: none;
+  }
+  textarea:focus { border-color: #FFFFFF; }
+  .inspector {
+    flex: 1; background: #0D0D0F; border: 1px solid #24242A; border-radius: 10px;
+    padding: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9898A6;
+    overflow-y: auto; min-height: 180px;
+  }
+
+  section.stage-pane {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 20px 28px; gap: 14px; overflow-y: auto;
+  }
+  .canvas-frame {
+    width: 100%; max-width: 960px; max-height: 540px;
+    display: flex; align-items: center; justify-content: center;
+    background: #1A1A20; border-radius: 12px; border: 1px solid #2A2A32; padding: 14px;
+  }
+  canvas#gl-canvas {
+    background: #FFFFFF;
+    max-width: 100%; max-height: 510px;
+    width: auto; height: auto;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+  }
+  .transport {
+    width: 100%; max-width: 960px; background: #141418; border: 1px solid #24242A;
+    border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .transport input[type="range"] { flex: 1; accent-color: #FFFFFF; }
+  .timecode { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A1A1AA; min-width: 135px; text-align: right; }
+
+  .export-box {
+    width: 100%; max-width: 960px; background: #141418; border: 1px solid #24242A;
+    border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .log-line { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9898A6; }
+  video { width: 100%; border-radius: 8px; background: #000; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">Kinetic Typography Engine — Monochrome WebGL2 + GSAP</div>
+  <div class="controls-top">
+    <select id="aspect">
+      <option value="1920x1080">1920 × 1080 (16:9)</option>
+      <option value="1080x1920">1080 × 1920 (9:16)</option>
+      <option value="1440x1440">1440 × 1440 (1:1)</option>
+    </select>
+    <select id="fps">
+      <option value="60">60 FPS</option>
+      <option value="30">30 FPS</option>
+    </select>
+    <button id="btn-export" class="primary">Export MP4</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <label>
+      Input Lines (auto-composed into timeline)
+      <textarea id="input-text" rows="5">Give your team superpowers
+Help them unlock their potential
+Build something extraordinary</textarea>
+    </label>
+    <div style="display:flex;gap:8px;">
+      <button id="btn-compile" class="primary" style="flex:1;">Regenerate Timeline</button>
+    </div>
+    <label style="flex:1;display:flex;flex-direction:column;">
+      Generated GSAP Events &amp; Camera Inspector
+      <div id="inspector" class="inspector"></div>
+    </label>
+  </aside>
+
+  <section class="stage-pane">
+    <div class="canvas-frame">
+      <canvas id="gl-canvas" width="1920" height="1080"></canvas>
+    </div>
+    <div class="transport">
+      <button id="btn-play" style="min-width:68px;">Play</button>
+      <button id="btn-prev-01">-0.1s</button>
+      <button id="btn-next-01">+0.1s</button>
+      <button id="btn-prev-f">-1f</button>
+      <button id="btn-next-f">+1f</button>
+      <input id="scrubber" type="range" min="0" max="7.433" step="0.0166" value="0" />
+      <div class="timecode" id="timecode">0.000s / 7.433s</div>
+    </div>
+    <div class="export-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:600;">Deterministic Export</span>
+        <a id="dl-link" href="#" style="display:none;color:#FFF;font-size:13px;font-weight:600;">Download MP4</a>
+      </div>
+      <div id="export-log" class="log-line">Ready. Edit text or scrub timeline, then click Export MP4.</div>
+      <video id="out-video" controls style="display:none;"></video>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script type="module">
+  import { KineticTypographyEngine } from './src/engine.js';
+
+  const canvas = document.getElementById('gl-canvas');
+  const engine = new KineticTypographyEngine(canvas, window.gsap);
+  window.engine = engine;
+
+  let playing = false;
+  let lastRaf = 0;
+
+  const inputEl = document.getElementById('input-text');
+  const aspectEl = document.getElementById('aspect');
+  const fpsEl = document.getElementById('fps');
+  const scrubber = document.getElementById('scrubber');
+  const timecode = document.getElementById('timecode');
+  const inspector = document.getElementById('inspector');
+
+  function getDims() {
+    const [w, h] = aspectEl.value.split('x').map(Number);
+    return { w, h };
+  }
+
+  function updateTimeUI(t) {
+    const dur = engine.getDuration();
+    scrubber.max = dur;
+    scrubber.value = t;
+    const fps = Number(fpsEl.value);
+    const frame = Math.round(t * fps);
+    timecode.textContent = `${t.toFixed(3)}s · f${frame}`;
+  }
+
+  async function recompile() {
+    const { w, h } = getDims();
+    const spec = await engine.compile(inputEl.value, w, h);
+    updateTimeUI(0);
+    inspector.innerHTML =
+      `<div>Duration: ${spec.duration}s | Scenes: ${spec.scenes.length} | Events: ${spec.wordEvents.length}</div>` +
+      spec.wordEvents.map((e) =>
+        `<div>[${e.startTime.toFixed(2)}s] ${e.type.toUpperCase()} "${e.target}" scale ${e.initialScale}->${e.finalScale}</div>`
+      ).join('') +
+      `<div style="margin-top:6px;color:#FFF;">Camera Keyframes:</div>` +
+      spec.cameraKeyframes.map((k) =>
+        `<div>[${k.time.toFixed(2)}s +${k.duration.toFixed(2)}s] x=${Math.round(k.x)} scale=${k.scale.toFixed(2)} (${k.ease})</div>`
+      ).join('');
+  }
+
+  let debounceTimer = null;
+  inputEl.oninput = () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(recompile, 140);
+  };
+  aspectEl.onchange = recompile;
+  document.getElementById('btn-compile').onclick = recompile;
+
+  document.getElementById('btn-play').onclick = () => {
+    playing = !playing;
+    document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+    if (playing) { lastRaf = performance.now(); requestAnimationFrame(tick); }
+  };
+
+  function tick(now) {
+    if (!playing) return;
+    const dt = Math.min(0.05, (now - lastRaf) / 1000);
+    lastRaf = now;
+    let next = engine.currentTime + dt;
+    if (next >= engine.getDuration()) next = 0;
+    engine.seek(next);
+    updateTimeUI(next);
+    requestAnimationFrame(tick);
+  }
+
+  function stepBy(deltaSec) {
+    playing = false;
+    document.getElementById('btn-play').textContent = 'Play';
+    const next = Math.max(0, Math.min(engine.getDuration(), engine.currentTime + deltaSec));
+    engine.seek(next);
+    updateTimeUI(next);
+  }
+
+  document.getElementById('btn-prev-01').onclick = () => stepBy(-0.1);
+  document.getElementById('btn-next-01').onclick = () => stepBy(0.1);
+  document.getElementById('btn-prev-f').onclick = () => stepBy(-1 / Number(fpsEl.value));
+  document.getElementById('btn-next-f').onclick = () => stepBy(1 / Number(fpsEl.value));
+
+  scrubber.oninput = () => {
+    playing = false;
+    document.getElementById('btn-play').textContent = 'Play';
+    const t = Number(scrubber.value);
+    engine.seek(t);
+    updateTimeUI(t);
+  };
+
+  document.getElementById('btn-export').onclick = async () => {
+    const { w, h } = getDims();
+    const res = await fetch('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: inputEl.value, width: w, height: h, fps: Number(fpsEl.value) }),
+    });
+    const data = await res.json();
+    if (!res.ok) document.getElementById('export-log').textContent = data.error;
+  };
+
+  const ev = new EventSource('/api/events');
+  ev.addEventListener('status', (e) => {
+    document.getElementById('btn-export').disabled = JSON.parse(e.data).busy;
+  });
+  ev.addEventListener('log', (e) => {
+    document.getElementById('export-log').textContent = JSON.parse(e.data).line;
+  });
+  ev.addEventListener('done', (e) => {
+    const { videoUrl, downloadUrl, filename } = JSON.parse(e.data);
+    const v = document.getElementById('out-video');
+    v.src = videoUrl; v.style.display = 'block';
+    const dl = document.getElementById('dl-link');
+    dl.href = downloadUrl; dl.download = filename; dl.style.display = 'inline';
+    document.getElementById('export-log').textContent = `Exported ${filename}`;
+  });
+
+  recompile();
+</script>
+</body>
+</html>
