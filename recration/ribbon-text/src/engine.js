@@ -14,10 +14,11 @@ export class RibbonTextEngine {
     this.currentTime = 0;
   }
 
-  async compile(ribbons, closingText, width = 1920, height = 1080) {
+  async compile(ribbons, closingText, width = 1920, height = 1080, bgStyle = {}) {
     await waitForFonts();
     this.canvas.width = width;
     this.canvas.height = height;
+    this.renderer.setBgStyle(bgStyle);
 
     const layout = computeLayout(ribbons, closingText, width, height);
     const spec = generateTimelineSpec(layout);
@@ -28,6 +29,11 @@ export class RibbonTextEngine {
     this.ctrl = ctrl;
     this.seek(this.currentTime);
     return spec;
+  }
+
+  setBgStyle(bgStyle) {
+    this.renderer.setBgStyle(bgStyle);
+    if (this.ctrl) this.renderer.render(this.ctrl.camera, this.ctrl.groups);
   }
 
   seek(t) {

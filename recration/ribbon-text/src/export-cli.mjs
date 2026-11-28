@@ -29,6 +29,10 @@ function parseArgs() {
     width: 1920,
     height: 1080,
     fps: 60,
+    bgType: 'none',
+    bgUrl: '',
+    bgDimOpacity: 0.35,
+    bgColor: '#FFFFFF',
     out: path.join(ROOT, 'output', `ribbon_${Date.now()}.mp4`),
   };
   for (let i = 0; i < args.length; i++) {
@@ -39,13 +43,16 @@ function parseArgs() {
 }
 
 function startStaticServer() {
-  const mime = { '.html': 'text/html', '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css' };
+  const mime = {
+    '.html': 'text/html', '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css',
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm',
+  };
   const server = http.createServer((req, res) => {
     const clean = decodeURIComponent((req.url || '/').split('?')[0]);
     const rel = clean === '/' ? 'render.html' : clean.replace(/^\/+/, '');
     const file = path.join(ROOT, rel);
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('Not found'); return; }
-    res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+    res.writeHead(200, { 'Content-Type': mime[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port })));
@@ -67,11 +74,7 @@ async function main() {
     await page.goto(`http://127.0.0.1:${port}/render.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => Boolean(window.engineReady));
 
-    const duration = await page.evaluate(async ({ ribbons, closingText, width, height }) => {
-      await window.engine.compile(ribbons, closingText, width, height);
-      window.engine.seek(0);
-      return window.engine.getDuration();
-    }, opts);
+    const duration = await page.evaluate((cfg) => window.setupComposition(cfg), opts);
 
     const subframes = opts.fps >= 60 ? 3 : 2;
     const totalSubframes = Math.round(duration * opts.fps * subframes);
@@ -90,7 +93,7 @@ async function main() {
     ff.stderr.on('data', (d) => { ffErr += d.toString(); });
 
     for (let sf = 0; sf < totalSubframes; sf++) {
-      await page.evaluate(({ frame, fps }) => window.engine.seekFrame(frame, fps), { frame: sf, fps: subFps });
+      await page.evaluate(({ frame, fps }) => window.seekFrameDeterministic(frame, fps), { frame: sf, fps: subFps });
       const buf = await page.screenshot({ type: 'png' });
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
       if (sf % Math.max(1, Math.floor(totalSubframes / 6)) === 0) {

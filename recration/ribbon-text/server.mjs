@@ -15,7 +15,12 @@ const MIME = {
   '.js': 'application/javascript; charset=utf-8',
   '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
 
 function broadcast(event, data) {
@@ -23,11 +28,16 @@ function broadcast(event, data) {
   for (const res of clients) res.write(payload);
 }
 
-function readJson(req) {
+function readBody(req, maxBytes = 100 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
-    let body = '';
-    req.on('data', (c) => (body += c));
-    req.on('end', () => { try { resolve(JSON.parse(body || '{}')); } catch (e) { reject(e); } });
+    const chunks = [];
+    let total = 0;
+    req.on('data', (c) => {
+      total += c.length;
+      if (total > maxBytes) { reject(new Error('Payload too large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
 }
@@ -43,13 +53,30 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'POST' && url.pathname === '/api/upload-bg') {
+    try {
+      const rawName = decodeURIComponent(req.headers['x-filename'] || 'bg.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const buf = await readBody(req);
+      const upDir = path.join(ROOT, 'uploads');
+      await fs.mkdir(upDir, { recursive: true });
+      const savedName = `${Date.now()}_${rawName}`;
+      await fs.writeFile(path.join(upDir, savedName), buf);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ url: `/uploads/${savedName}` }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: e.message }));
+    }
+    return;
+  }
+
   if (req.method === 'POST' && url.pathname === '/api/export') {
     if (activeJob) {
       res.writeHead(409, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Export already running.' }));
       return;
     }
-    const body = await readJson(req);
+    const body = JSON.parse((await readBody(req, 2 * 1024 * 1024)).toString('utf8') || '{}');
     const stamp = Date.now();
     const outDir = path.join(ROOT, 'output');
     await fs.mkdir(outDir, { recursive: true });
@@ -100,7 +127,7 @@ const server = http.createServer(async (req, res) => {
   const rel = decodeURIComponent(url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, ''));
   const target = path.join(ROOT, rel);
   if (existsSync(target) && statSync(target).isFile()) {
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(target)] || 'application/octet-stream' });
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(target).toLowerCase()] || 'application/octet-stream' });
     createReadStream(target).pipe(res);
     return;
   }

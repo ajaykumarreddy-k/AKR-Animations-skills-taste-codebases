@@ -99,9 +99,11 @@ function hexToRgb(hex) {
 export class RibbonTextRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, preserveDrawingBuffer: true });
     if (!gl) throw new Error('WebGL2 is required.');
     this.gl = gl;
+    this.transparent = false;
+    this.bgRgb = [1, 1, 1];
 
     this.wordProg = link(gl, VERT_SRC, WORD_FRAG_SRC);
     this.ribbonProg = link(gl, RIBBON_VERT_SRC, RIBBON_FRAG_SRC);
@@ -208,10 +210,16 @@ export class RibbonTextRenderer {
     layout.closingCompact.items.forEach((w, i) => this._uploadWord(`lockup:${i}`, w.text, w.fontSize, w.width));
   }
 
+  setBgStyle({ transparent = false, bgColor = '#FFFFFF' } = {}) {
+    this.transparent = transparent;
+    this.bgRgb = hexToRgb(bgColor);
+  }
+
   render(camera, groups) {
     const gl = this.gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearColor(1, 1, 1, 1);
+    if (this.transparent) gl.clearColor(0, 0, 0, 0);
+    else gl.clearColor(this.bgRgb[0], this.bgRgb[1], this.bgRgb[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     const mainList = groups.main;
