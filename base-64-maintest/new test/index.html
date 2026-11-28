@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>Lumail — Email Marketing Your AI Agent Can Actually Run</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #F4F1EA;
+    font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    color: #111111;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 48%, #F9F7F2 0%, #F2EFE7 62%, #E6E1D6 100%);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+  }
+
+  .accent { color: #F2381A; }
+  .muted { color: #8A867E; }
+  .mono { font-family: 'Cascadia Code', 'JetBrains Mono', 'Consolas', 'Courier New', monospace; }
+
+  /* Through-line 3D Red Sphere */
+  .red-orb {
+    display: inline-block;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #FF7252 0%, #F2381A 52%, #B81D06 100%);
+    box-shadow: 0 10px 28px rgba(242, 56, 26, 0.38), inset 0 -3px 6px rgba(100, 10, 0, 0.25);
+  }
+
+  /* Lumail App Icon [ L ] */
+  .lumail-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 26%;
+    background: linear-gradient(145deg, #FF5333 0%, #F2381A 55%, #D92308 100%);
+    box-shadow: 0 18px 48px rgba(242, 56, 26, 0.35), 0 4px 12px rgba(0, 0, 0, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  }
+
+  /* Scene 1 */
+  #s1-talk-wrap {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  #s1-ring {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(242, 56, 26, 0.55);
+    pointer-events: none;
+  }
+  #s1-email-wrap {
+    position: absolute;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+  }
+  #s1-email-text {
+    font-size: 460px;
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+    color: #111111;
+  }
+  #s1-email-orb {
+    width: 82px;
+    height: 82px;
+    margin-left: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Scene 2 */
+  #s2-bg-marquee {
+    position: absolute;
+    inset: -100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    opacity: 0.045;
+    font-size: 42px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  #s2-caption {
+    position: absolute;
+    top: 300px;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: #55524C;
+  }
+  #s2-year-row {
+    position: absolute;
+    top: 400px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    font-size: 260px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  #s2-digit-2, #s2-digit-3 {
+    position: relative;
+    display: inline-block;
+    width: 152px;
+    height: 260px;
+    overflow: hidden;
+    text-align: center;
+  }
+  .odo-digit {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    line-height: 260px;
+  }
+
+  /* Scene 3 */
+  #s3-card {
+    width: 1420px;
+    height: 580px;
+    background: #FFFFFF;
+    border-radius: 36px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.07), 0 2px 10px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 46px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #s3-wave {
+    width: 100%;
+    height: 120px;
+  }
+  #s3-body {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 56px;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid #EFECE6;
+  }
+  #s3-title-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+  #s3-check-box {
+    width: 76px;
+    height: 76px;
+    border-radius: 18px;
+    border: 2.5px solid #222222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #s3-progress-track {
+    flex: 1;
+    height: 12px;
+    background: #EAE7E0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  #s3-progress-fill {
+    height: 100%;
+    background: #1C1C1C;
+    border-radius: 99px;
+  }
+  .s3-step {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #F3F0EA;
+    font-size: 27px;
+  }
+  .s3-step:last-child { border-bottom: none; }
+  .s3-step-left { display: flex; align-items: center; gap: 22px; }
+  .s3-step-num { font-size: 32px; font-weight: 700; color: #111111; width: 28px; }
+  .s3-pill {
+    font-size: 18px;
+    font-weight: 600;
+    padding: 6px 18px;
+    border-radius: 10px;
+    background: #F4F2ED;
+    color: #8E8A82;
+  }
+  .s3-pill.done {
+    background: #E8F8EE;
+    color: #188B44;
+  }
+  #s3-caption {
+    position: absolute;
+    bottom: 118px;
+    font-size: 30px;
+    font-weight: 500;
+    color: #55524C;
+  }
+
+  /* Scene 4 */
+  #s4-grid {
+    width: 1820px;
+    height: 980px;
+  }
+  #s4-center-box {
+    position: absolute;
+    width: 780px;
+    height: 140px;
+    background: #F4F1EA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    border-radius: 8px;
+  }
+
+  /* Scene 5 */
+  #s5-left {
+    position: absolute;
+    left: 240px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 28px;
+    color: #6E6B64;
+  }
+  #s5-wheel {
+    position: absolute;
+    right: 260px;
+    top: 0;
+    bottom: 0;
+    width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .s5-price {
+    position: absolute;
+    font-size: 164px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .s5-price small {
+    font-size: 56px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  /* Scene 6 */
+  #s6-caption {
+    position: absolute;
+    top: 170px;
+    font-size: 32px;
+    font-weight: 500;
+    color: #55524C;
+  }
+  .term-dark {
+    position: absolute;
+    width: 680px;
+    height: 410px;
+    background: #141210;
+    border-radius: 22px;
+    box-shadow: 0 28px 65px rgba(0, 0, 0, 0.25);
+    padding: 24px 32px;
+    color: #F4F1EA;
+    display: flex;
+    flex-direction: column;
+  }
+  .win-dots { display: flex; gap: 10px; align-items: center; }
+  .win-dot { width: 13px; height: 13px; border-radius: 50%; }
+  .s6-tool-card {
+    position: absolute;
+    width: 580px;
+    height: 360px;
+    background: #F6F4EF;
+    border: 1.5px solid #DDD8CE;
+    border-radius: 22px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.06);
+    padding: 22px 28px;
+  }
+
+  /* Scene 7 */
+  #s7-text {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+
+  /* Scene 8 */
+  #s8-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #s8-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #s8-wordmark {
+    font-size: 162px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    color: #111111;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #s8-tagline {
+    margin-top: 34px;
+    font-size: 40px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: #2A2926;
+  }
+
+  /* Scene 9 */
+  #s9-title {
+    position: absolute;
+    top: 95px;
+    font-size: 74px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  .s9-pill {
+    position: absolute;
+    background: #FFFFFF;
+    border: 1.5px solid #E5E1D8;
+    border-radius: 999px;
+    padding: 18px 34px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+  }
+  #s9-bottom-pill {
+    position: absolute;
+    bottom: 92px;
+    background: #141210;
+    color: #FFFFFF;
+    padding: 16px 36px;
+    border-radius: 999px;
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+  }
+
+  /* Scene 10 */
+  #s10-term {
+    position: absolute;
+    left: 110px;
+    top: 185px;
+    width: 940px;
+    height: 700px;
+    background: #FFFFFF;
+    border: 1.5px solid #E3DFD6;
+    border-radius: 28px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.06);
+    padding: 32px 44px;
+    display: flex;
+    flex-direction: column;
+  }
+  #s10-grid-wrap {
+    position: absolute;
+    right: 115px;
+    top: 195px;
+    width: 650px;
+    height: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .s10-pill-top {
+    position: absolute;
+    top: -54px;
+    padding: 10px 26px;
+    border-radius: 999px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  /* Scene 11 */
+  #s11-headline {
+    text-align: center;
+    font-size: 92px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.06;
+  }
+  #s11-cards {
+    display: flex;
+    gap: 36px;
+    margin-top: 64px;
+  }
+  .s11-card {
+    width: 470px;
+    height: 215px;
+    background: #FFFFFF;
+    border: 1.5px solid #E5E1D8;
+    border-radius: 26px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.05);
+    padding: 30px 38px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Scene 12 */
+  #s12-btn {
+    margin-top: 56px;
+    background: linear-gradient(180deg, #FA482B 0%, #E82C10 100%);
+    color: #FFFFFF;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    padding: 26px 68px;
+    border-radius: 999px;
+    box-shadow: 0 18px 42px rgba(242, 56, 26, 0.34);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- SCENE 1: Hook ("Let's talk email." -> "Email.") -->
+  <div id="scene1" class="scene">
+    <div id="s1-ring"></div>
+    <div id="s1-talk-wrap">
+      <span id="s1-talk-orb" class="red-orb" style="width:24px;height:24px;"></span>
+      <span id="s1-talk-text">Let's talk <span id="s1-talk-email" class="accent">email.</span></span>
+    </div>
+    <div id="s1-email-wrap">
+      <span id="s1-email-text">Email</span><span id="s1-email-orb" class="red-orb"></span>
+    </div>
+  </div>
+
+  <!-- SCENE 2: 2026 -> 2014. -->
+  <div id="scene2" class="scene">
+    <div id="s2-bg-marquee"></div>
+    <div id="s2-caption">
+      <span class="muted">[</span>&nbsp;&nbsp;Email marketing tools haven't really changed since&nbsp;&nbsp;<span class="muted">]</span>
+    </div>
+    <div id="s2-year-row">
+      <span>20</span>
+      <span id="s2-digit-2"></span>
+      <span id="s2-digit-3"></span>
+      <span id="s2-orb" class="red-orb" style="width:42px;height:42px;margin-left:10px;"></span>
+    </div>
+  </div>
+
+  <!-- SCENE 3: Import contacts wizard -->
+  <div id="scene3" class="scene">
+    <div id="s3-card">
+      <svg id="s3-wave" viewBox="0 0 1292 120"></svg>
+      <div id="s3-body">
+        <div>
+          <div id="s3-title-row">
+            <div id="s3-check-box">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div style="font-size:62px;font-weight:800;letter-spacing:-0.04em;">Import contacts</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:24px;">
+            <span style="font-size:24px;color:#7A766E;white-space:nowrap;">Step 3 of 7</span>
+            <div id="s3-progress-track"><div id="s3-progress-fill" style="width:20%;"></div></div>
+            <span id="s3-pct" style="font-size:24px;font-weight:700;width:64px;text-align:right;">20%</span>
+          </div>
+        </div>
+        <div id="s3-steps">
+          <div class="s3-step"><div class="s3-step-left"><span class="s3-step-num">1</span><span>Upload your CSV</span></div><span id="s3-p1" class="s3-pill">Pending</span></div>
+          <div class="s3-step"><div class="s3-step-left"><span class="s3-step-num">2</span><span>Map 14 columns</span></div><span id="s3-p2" class="s3-pill">Pending</span></div>
+          <div class="s3-step"><div class="s3-step-left"><span class="s3-step-num">3</span><span>Confirm opt-ins</span></div><div style="display:flex;align-items:center;gap:14px;"><svg id="s3-spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A968E" stroke-width="2.5"><path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/></svg><span id="s3-p3" class="s3-pill">Pending</span></div></div>
+          <div class="s3-step"><div class="s3-step-left"><span class="s3-step-num">4</span><span>Wait for review</span></div><span id="s3-p4" class="s3-pill">Pending</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="s3-caption">
+      <span class="muted">[</span>&nbsp;&nbsp;Same CSV import. Same 7-step wizard. <span class="accent" style="font-weight:600;">Since 2014.</span>&nbsp;&nbsp;<span class="muted">]</span>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Dot Matrix -->
+  <div id="scene4" class="scene">
+    <svg id="s4-grid" viewBox="0 0 1820 980"></svg>
+    <div id="s4-center-box"><span id="s4-center-text"></span></div>
+  </div>
+
+  <!-- SCENE 5: Rising Bill -->
+  <div id="scene5" class="scene">
+    <div id="s5-left">
+      <span style="font-size:24px;color:#88857E;">&#10022;</span>
+      <span id="s5-left-text">Calculating your bill...</span>
+    </div>
+    <div id="s5-wheel"></div>
+    <div id="s5-ring" style="position:absolute;width:180px;height:180px;border-radius:50%;border:2px solid rgba(242,56,26,0.4);pointer-events:none;"></div>
+  </div>
+
+  <!-- SCENE 6: AI Agents Disconnected -->
+  <div id="scene6" class="scene">
+    <div id="s6-caption"></div>
+    <div id="s6-term" class="term-dark">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:44px;">
+        <div class="win-dots">
+          <span class="win-dot" style="background:#FF5F56;"></span>
+          <span class="win-dot" style="background:#FFBD2E;"></span>
+          <span class="win-dot" style="background:#27C93F;"></span>
+        </div>
+        <span class="mono" style="font-size:20px;color:#78746D;">claude</span>
+        <span style="width:58px;"></span>
+      </div>
+      <div class="mono" style="font-size:24px;line-height:1.65;">
+        <div><span style="color:#8A857C;">&gt;</span> <span id="s6-cmd"></span><span id="s6-cursor" style="display:inline-block;width:12px;height:26px;background:#F4F1EA;vertical-align:middle;margin-left:3px;"></span></div>
+        <div id="s6-line2" style="margin-top:34px;color:#8A857C;display:none;"><span style="color:#E89B4C;">&#10022;</span> Connecting to your email tool...</div>
+        <div id="s6-err" style="margin-top:34px;display:none;">
+          <div style="color:#F2381A;font-weight:700;">&#10022; Error: no API access.</div>
+          <div style="color:#8A857C;margin-top:8px;">No MCP. No CLI. No agent support.</div>
+        </div>
+        <div id="s6-prompt2" style="margin-top:30px;display:none;"><span style="color:#8A857C;">&gt;</span> <span style="display:inline-block;width:12px;height:26px;background:#F4F1EA;vertical-align:middle;"></span></div>
+      </div>
+    </div>
+
+    <div id="s6-tool" class="s6-tool-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid #E3DFD6;">
+        <span class="mono" style="font-size:20px;color:#88857E;">Email tool v6.2</span>
+        <div style="display:flex;gap:8px;">
+          <span style="width:12px;height:12px;background:#DDD8CE;border-radius:2px;"></span>
+          <span style="width:12px;height:12px;background:#DDD8CE;border-radius:2px;"></span>
+          <span style="width:12px;height:12px;background:#DDD8CE;border-radius:2px;"></span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:120px 1fr;gap:24px;margin-top:26px;">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="height:26px;background:#DFDBD2;border-radius:6px;"></div>
+          <div style="height:22px;background:#E9E6DE;border-radius:6px;width:85%;"></div>
+          <div style="height:22px;background:#E9E6DE;border-radius:6px;"></div>
+          <div style="height:22px;background:#E9E6DE;border-radius:6px;width:72%;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="height:36px;background:#ECE9E2;border-radius:8px;"></div>
+          <div style="height:28px;background:#ECE9E2;border-radius:8px;width:90%;"></div>
+          <div style="height:28px;background:#ECE9E2;border-radius:8px;width:78%;"></div>
+          <div style="height:28px;background:#ECE9E2;border-radius:8px;width:62%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <svg id="s6-conn" width="320" height="120" viewBox="0 0 320 120" style="position:absolute;overflow:visible;">
+      <line x1="20" y1="60" x2="300" y2="60" stroke="#D2CCC2" stroke-width="3" stroke-dasharray="10 10" />
+      <circle id="s6-packet" cx="20" cy="60" r="10" fill="#F2381A" />
+      <circle id="s6-x-ring" cx="160" cy="60" r="56" fill="none" stroke="rgba(242,56,26,0.35)" stroke-width="2" />
+      <g id="s6-x-badge" transform="translate(160,60)">
+        <circle r="34" fill="#F2381A" />
+        <path d="M-11 -11 L11 11 M11 -11 L-11 11" stroke="#FFF" stroke-width="5.5" stroke-linecap="round" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- SCENE 7: well... now it can. -->
+  <div id="scene7" class="scene">
+    <div id="s7-text">
+      <span id="s7-well">well..</span><span id="s7-dot" class="red-orb" style="display:inline-block;margin:0 8px 0 4px;"></span><span id="s7-now" style="margin-left:14px;">now</span><span id="s7-can" class="accent" style="margin-left:16px;">it can.</span>
+    </div>
+  </div>
+
+  <!-- SCENE 8: Lumail Brand Reveal -->
+  <div id="scene8" class="scene">
+    <svg id="s8-burst" width="560" height="560" viewBox="0 0 560 560" style="position:absolute;pointer-events:none;"></svg>
+    <div id="s8-lockup">
+      <div id="s8-brand-row">
+        <div id="s8-icon" class="lumail-icon" style="width:154px;height:154px;">
+          <svg width="78" height="78" viewBox="0 0 24 24" fill="none"><path d="M6.5 4.5V19.5H17.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+        </div>
+        <div id="s8-wordmark">Lumail</div>
+      </div>
+      <div id="s8-tagline">Email marketing your AI agent can <span class="accent" style="font-weight:600;">actually run.</span></div>
+    </div>
+  </div>
+
+  <!-- SCENE 9: Hub & Spoke -->
+  <div id="scene9" class="scene">
+    <div id="s9-title">Plug in the agent you <span class="accent">already use.</span></div>
+    <svg id="s9-wires" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;inset:0;pointer-events:none;">
+      <circle cx="960" cy="545" r="145" fill="none" stroke="#E0DCD2" stroke-width="1.5" stroke-dasharray="6 8" />
+      <circle cx="960" cy="545" r="245" fill="none" stroke="#E8E4DA" stroke-width="1.5" stroke-dasharray="6 8" />
+      <path id="s9-w1" d="M 885 520 C 760 520, 680 390, 520 390" fill="none" stroke="#DFDBD1" stroke-width="2.5" />
+      <path id="s9-w2" d="M 1035 520 C 1160 520, 1240 390, 1400 390" fill="none" stroke="#DFDBD1" stroke-width="2.5" />
+      <path id="s9-w3" d="M 885 570 C 760 570, 680 700, 520 700" fill="none" stroke="#DFDBD1" stroke-width="2.5" />
+      <path id="s9-w4" d="M 1035 570 C 1160 570, 1240 700, 1400 700" fill="none" stroke="#DFDBD1" stroke-width="2.5" />
+      <circle id="s9-p1" r="6" fill="#F2381A" />
+      <circle id="s9-p2" r="6" fill="#F2381A" />
+      <circle id="s9-p3" r="6" fill="#F2381A" />
+      <circle id="s9-p4" r="6" fill="#F2381A" />
+    </svg>
+    <div id="s9-center" class="lumail-icon" style="width:128px;height:128px;position:absolute;left:896px;top:481px;">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none"><path d="M6.5 4.5V19.5H17.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+    </div>
+    <div id="s9-n1" class="s9-pill" style="left:215px;top:346px;width:320px;">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2.2"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>
+      <span>Claude Code</span>
+    </div>
+    <div id="s9-n2" class="s9-pill" style="left:1385px;top:346px;width:270px;">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>Codex</span>
+    </div>
+    <div id="s9-n3" class="s9-pill" style="left:215px;top:656px;width:300px;">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#10A37F" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M5 8l14 8M19 8L5 16"/></svg>
+      <span>ChatGPT</span>
+    </div>
+    <div id="s9-n4" class="s9-pill" style="left:1385px;top:656px;width:270px;">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/></svg>
+      <span>Cursor</span>
+    </div>
+    <div id="s9-bottom-pill">126 tools &nbsp;&bull;&nbsp; MCP &nbsp;&bull;&nbsp; API &nbsp;&bull;&nbsp; CLI</div>
+  </div>
+
+  <!-- SCENE 10: Live Terminal + Subscriber Grid -->
+  <div id="scene10" class="scene">
+    <div id="s10-term">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #EFECE6;">
+        <span class="mono" style="font-size:21px;font-weight:700;">claude</span>
+        <span class="mono" style="font-size:20px;color:#8E8A82;">lumail &bull; 126 tools</span>
+      </div>
+      <div id="s10-prompt-box" class="mono" style="margin-top:30px;background:#F7F5F0;border:1px solid #E9E5DC;border-radius:14px;padding:22px 26px;font-size:24px;">
+        <span class="accent" style="font-weight:700;">&gt;</span> <span id="s10-cmd"></span><span id="s10-cur" style="display:inline-block;width:11px;height:25px;background:#111;vertical-align:middle;margin-left:3px;"></span>
+      </div>
+      <div id="s10-logs" class="mono" style="margin-top:34px;display:flex;flex-direction:column;gap:26px;font-size:22px;line-height:1.45;">
+        <div id="s10-l1" style="display:none;">
+          <div><span style="color:#22C55E;">&#9679;</span> <strong>lumail</strong> &middot; <strong>query_subscribers</strong> <span style="color:#9A958C;">(clicked: "/pricing")</span></div>
+          <div style="color:#8E8A82;padding-left:22px;margin-top:4px;">&#8627; 312 subscribers</div>
+        </div>
+        <div id="s10-l2" style="display:none;">
+          <div><span style="color:#22C55E;">&#9679;</span> <strong>lumail</strong> &middot; <strong>bulk_add_tags</strong> <span style="color:#9A958C;">(tags: ["hot-lead"])</span></div>
+          <div style="color:#8E8A82;padding-left:22px;margin-top:4px;">&#8627; 312 tagged</div>
+        </div>
+        <div id="s10-l3" style="display:none;">
+          <div><span style="color:#22C55E;">&#9679;</span> <strong>lumail</strong> &middot; <strong>add_subscriber_to_workflow</strong> <span style="color:#9A958C;">(workflow: "Objections")</span></div>
+          <div style="color:#8E8A82;padding-left:22px;margin-top:4px;">&#8627; 312 enrolled</div>
+        </div>
+        <div id="s10-l4" style="display:none;margin-top:8px;">
+          <div><span style="color:#22C55E;">&#9679;</span> <strong>Done.</strong> The first email goes out in 2 hours.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s10-grid-wrap">
+      <div id="s10-top-pill" class="s10-pill-top" style="background:#FCEAE6;color:#F2381A;display:none;">312 found</div>
+      <div id="s10-hot-pill" class="s10-pill-top" style="background:#F2381A;color:#FFFFFF;display:none;">hot-lead</div>
+      <svg id="s10-grid" width="600" height="600" viewBox="0 0 600 600"></svg>
+      <div id="s10-wf-pill" style="margin-top:26px;background:#141210;color:#FFF;padding:16px 34px;border-radius:999px;font-size:26px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 14px 32px rgba(0,0,0,0.18);">
+        <span>Workflow: Objections</span>
+        <span style="display:inline-flex;width:28px;height:28px;border-radius:50%;background:#F2381A;align-items:center;justify-content:center;font-size:17px;">&#10003;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 11: Pricing -->
+  <div id="scene11" class="scene">
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div id="s11-headline">
+        <div id="s11-h1">Pay for emails you send.</div>
+        <div id="s11-h2" class="accent">Never for contacts you store.</div>
+      </div>
+      <div id="s11-cards">
+        <div id="s11-c1" class="s11-card">
+          <div style="font-size:24px;color:#7E7A72;font-weight:500;">Contacts stored</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span id="s11-count" style="font-size:74px;font-weight:800;letter-spacing:-0.04em;font-variant-numeric:tabular-nums;">0</span>
+            <span style="font-size:48px;font-weight:400;color:#8E8A82;">+</span>
+          </div>
+        </div>
+        <div id="s11-c2" class="s11-card">
+          <div style="font-size:24px;color:#7E7A72;font-weight:500;">List-size fee</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="accent" style="font-size:74px;font-weight:800;letter-spacing:-0.04em;">$0</span>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="#F2381A"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div id="s11-sub" style="margin-top:34px;font-size:24px;color:#8A867E;">3,000 emails/month free. Then from $20 for 40K.</div>
+    </div>
+  </div>
+
+  <!-- SCENE 12: End Card -->
+  <div id="scene12" class="scene">
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div id="s12-logo" style="display:flex;align-items:center;gap:28px;">
+        <div class="lumail-icon" style="width:128px;height:128px;">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none"><path d="M6.5 4.5V19.5H17.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+        </div>
+        <div style="font-size:132px;font-weight:800;letter-spacing:-0.045em;">Lumail</div>
+      </div>
+      <div id="s12-btn">Start free at lumail.io</div>
+      <div id="s12-sub" style="margin-top:34px;font-size:26px;color:#7E7A72;">3,000 emails/month free &middot; no card</div>
+    </div>
+    <svg id="s12-cursor" width="44" height="44" viewBox="0 0 28 28" style="position:absolute;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.25));">
+      <path d="M4 3L23 12.5L14.5 15.2L11.5 23.5L4 3Z" fill="#111111" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  // ---------- Math & Easing Helpers ----------
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const invLerp = (a, b, v) => clamp((v - a) / (b - a), 0, 1);
+
+  const easeOutExpo = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+  const easeInExpo = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : Math.pow(2, 10 * x - 10));
+  const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const easeInOutCubic = (x) => {
+    x = clamp(x);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+
+  // Analytical damped spring f(t) -> 0..1 with small overshoot
+  function spring(dt, stiffness = 260, damping = 22) {
+    if (dt <= 0) return 0;
+    if (dt > 1.5) return 1;
+    const w0 = Math.sqrt(stiffness);
+    const zeta = damping / (2 * w0);
+    if (zeta < 1) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      return 1 - Math.exp(-zeta * w0 * dt) * (Math.cos(wd * dt) + (zeta * w0 / wd) * Math.sin(wd * dt));
+    }
+    return 1 - Math.exp(-w0 * dt) * (1 + w0 * dt);
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // ---------- Pre-build Static SVG / DOM Structures ----------
+  // Scene 2 background marquee
+  const marqueeEl = $('s2-bg-marquee');
+  for (let r = 0; r < 14; r++) {
+    const row = document.createElement('div');
+    row.textContent = ('  [ Email marketing tools haven\'t really changed since ]  ').repeat(5);
+    row.style.transform = `translateX(${(r % 2 === 0 ? -120 : -280)}px)`;
+    marqueeEl.appendChild(row);
+  }
+
+  // Scene 3 wave dots
+  const s3Wave = $('s3-wave');
+  const s3Dots = [];
+  for (let i = 0; i < 18; i++) {
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('cx', 36 + i * 72);
+    c.setAttribute('cy', 60);
+    c.setAttribute('r', 17);
+    s3Wave.appendChild(c);
+    s3Dots.push(c);
+  }
+
+  // Scene 4 Dot Matrix (28 cols x 13 rows)
+  const s4Grid = $('s4-grid');
+  const s4Dots = [];
+  const COLS4 = 28, ROWS4 = 13;
+  // Deterministic pseudo-random for 20% active open rate
+  const s4IsOpener = [];
+  for (let r = 0; r < ROWS4; r++) {
+    for (let c = 0; c < COLS4; c++) {
+      // Cutout center rectangle for text: rows 5..7, cols 8..19
+      if (r >= 5 && r <= 7 && c >= 8 && c <= 19) continue;
+      const cx = 65 + c * 62.5;
+      const cy = 55 + r * 72;
+      const circ = document.createElementNS(SVG_NS, 'circle');
+      circ.setAttribute('cx', cx);
+      circ.setAttribute('cy', cy);
+      circ.setAttribute('r', 15);
+      s4Grid.appendChild(circ);
+      const hash = Math.sin(r * 127.1 + c * 311.7) * 43758.5453;
+      const opener = (hash - Math.floor(hash)) < 0.20;
+      const dist = Math.hypot((c - 13.5) / 14, (r - 6) / 6.5);
+      s4Dots.push({ el: circ, r, c, dist, opener });
+    }
+  }
+
+  // Scene 5 Price Wheel
+  const s5Prices = [49, 89, 149, 228, 328, 612];
+  const s5Wheel = $('s5-wheel');
+  const s5Els = s5Prices.map((p) => {
+    const d = document.createElement('div');
+    d.className = 's5-price';
+    d.innerHTML = `-$${p}<small>/mo</small>`;
+    s5Wheel.appendChild(d);
+    return d;
+  });
+
+  // Scene 8 Burst dots
+  const s8Burst = $('s8-burst');
+  const s8Particles = [];
+  for (let i = 0; i < 24; i++) {
+    const angle = (i / 24) * Math.PI * 2;
+    const rad = 140 + (i % 3) * 42;
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('r', i % 4 === 0 ? 6 : 3.5);
+    c.setAttribute('fill', i % 3 === 0 ? '#F2381A' : '#55524C');
+    s8Burst.appendChild(c);
+    s8Particles.push({ el: c, angle, rad });
+  }
+  const s8Ring = document.createElementNS(SVG_NS, 'circle');
+  s8Ring.setAttribute('cx', 280);
+  s8Ring.setAttribute('cy', 280);
+  s8Ring.setAttribute('fill', 'none');
+  s8Ring.setAttribute('stroke', 'rgba(242,56,26,0.35)');
+  s8Ring.setAttribute('stroke-width', '2');
+  s8Burst.appendChild(s8Ring);
+
+  // Scene 10 10x10 Grid
+  const s10Grid = $('s10-grid');
+  const s10Dots = [];
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      const idx = r * 10 + c;
+      const cx = 34 + c * 59;
+      const cy = 34 + r * 59;
+      const h = Math.sin(idx * 91.7 + 13.3) * 43758.5453;
+      const hot = (h - Math.floor(h)) < 0.34;
+      const ring = document.createElementNS(SVG_NS, 'circle');
+      ring.setAttribute('cx', cx);
+      ring.setAttribute('cy', cy);
+      ring.setAttribute('r', 22);
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', '#F2381A');
+      ring.setAttribute('stroke-width', '2');
+      ring.setAttribute('opacity', '0');
+      s10Grid.appendChild(ring);
+
+      const dot = document.createElementNS(SVG_NS, 'circle');
+      dot.setAttribute('cx', cx);
+      dot.setAttribute('cy', cy);
+      dot.setAttribute('r', 14);
+      s10Grid.appendChild(dot);
+      s10Dots.push({ dot, ring, r, c, hot });
+    }
+  }
+
+  function showScene(id, active, scale = 1, blurPx = 0) {
+    const el = $(id);
+    if (!active) {
+      el.style.display = 'none';
+      return false;
+    }
+    el.style.display = 'flex';
+    el.style.transform = `scale(${scale.toFixed(5)})`;
+    el.style.filter = blurPx > 0.2 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+    return true;
+  }
+
+  // ---------- Main Deterministic Seek ----------
+  window.seek = function(t) {
+    // 1. SCENE 1: 0.0 -> 4.0
+    if (showScene('scene1', t < 4.0, t < 1.5 ? lerp(1.0, 1.03, t / 1.5) : 1.0)) {
+      const talkWrap = $('s1-talk-wrap');
+      const emailWrap = $('s1-email-wrap');
+      const ring = $('s1-ring');
+
+      if (t < 1.5) {
+        talkWrap.style.display = 'flex';
+        emailWrap.style.display = 'none';
+        const orbScale = spring(t, 280, 20);
+        $('s1-talk-orb').style.transform = `scale(${orbScale})`;
+        const ringP = clamp(t / 0.8);
+        ring.style.display = 'block';
+        ring.style.transform = `translate(${-88}px, 0) scale(${lerp(0.2, 1.35, easeOutExpo(ringP))})`;
+        ring.style.opacity = String(1 - easeOutCubic(ringP));
+
+        const textReveal = clamp((t - 0.18) / 0.45);
+        $('s1-talk-text').style.clipPath = `inset(0 ${(1 - easeOutExpo(textReveal)) * 100}% 0 0)`;
+        const emailReveal = clamp((t - 0.85) / 0.35);
+        $('s1-talk-email').style.opacity = String(easeOutCubic(emailReveal));
+      } else {
+        talkWrap.style.display = 'none';
+        ring.style.display = 'none';
+        emailWrap.style.display = 'flex';
+        const dt = t - 1.5;
+        const enterS = spring(dt, 240, 22);
+        // Push camera into "ail." + red sphere from 2.5 to 4.0
+        const zoomP = easeInOutCubic(clamp((t - 2.3) / 1.5));
+        const camScale = lerp(1.0, 1.72, zoomP) * lerp(1.22, 1.0, enterS);
+        const camX = lerp(0, -340, zoomP);
+        const camY = lerp(0, -18, zoomP);
+        emailWrap.style.transform = `translate(${camX}px, ${camY}px) scale(${camScale})`;
+        $('s1-email-orb').style.transform = `scale(${spring(dt - 0.05, 300, 19)})`;
+      }
+    }
+
+    // 2. SCENE 2: 4.0 -> 6.75
+    if (showScene('scene2', t >= 4.0 && t < 6.75, lerp(1.0, 1.04, (t - 4.0) / 2.75))) {
+      const dt = t - 4.0;
+      $('s2-caption').style.opacity = String(easeOutCubic(clamp(dt / 0.35)));
+      // Countdown 26 -> 14 over dt 0.35..2.0
+      const p = easeOutExpo(clamp((dt - 0.3) / 1.65));
+      const val = lerp(26, 14, p);
+      // Roll tens digit only across 20 -> 19 boundary
+      const tensRoll = clamp(20 - val, 0, 1);
+      const tensTop = val >= 20 ? 2 : 1;
+      const tensFrac = val < 20 && val > 19 ? (1 - tensRoll) : 0;
+
+      const onesFloor = Math.floor(val);
+      const onesFrac = val - onesFloor;
+      const onesCur = ((onesFloor % 10) + 10) % 10;
+      const onesNext = (onesCur + 1) % 10;
+
+      const d2 = $('s2-digit-2');
+      d2.innerHTML = val < 20 && val > 19
+        ? `<span class="odo-digit" style="transform:translateY(${-tensFrac * 260}px)">1</span>` +
+          `<span class="odo-digit" style="transform:translateY(${(1 - tensFrac) * 260}px)">2</span>`
+        : `<span class="odo-digit" style="transform:translateY(0px)">${tensTop}</span>`;
+
+      const d3 = $('s2-digit-3');
+      d3.innerHTML = `<span class="odo-digit" style="transform:translateY(${-onesFrac * 260}px)">${onesCur}</span>` +
+                     `<span class="odo-digit" style="transform:translateY(${(1 - onesFrac) * 260}px)">${onesNext}</span>`;
+
+      const orbP = spring(dt - 1.75, 300, 20);
+      $('s2-orb').style.transform = `scale(${orbP})`;
+      $('s2-orb').style.opacity = String(clamp(orbP * 2));
+    }
+
+    // 3. SCENE 3: 6.75 -> 10.0
+    if (showScene('scene3', t >= 6.75 && t < 10.0, lerp(1.0, 1.04, (t - 6.75) / 3.25))) {
+      const dt = t - 6.75;
+      const cardS = lerp(0.92, 1.0, spring(dt, 240, 23));
+      $('s3-card').style.transform = `scale(${cardS})`;
+      $('s3-card').style.opacity = String(easeOutCubic(clamp(dt / 0.25)));
+
+      // Sine wave dots
+      s3Dots.forEach((c, i) => {
+        const appear = clamp((dt - i * 0.025) / 0.2);
+        const y = 60 + Math.sin(i * 0.68 - dt * 4.2) * 32;
+        const isDark = ((i + Math.floor(dt * 3)) % 4) !== 0;
+        c.setAttribute('cy', y.toFixed(1));
+        c.setAttribute('r', (17 * easeOutExpo(appear)).toFixed(2));
+        c.setAttribute('fill', isDark ? '#141414' : '#F4F2ED');
+        c.setAttribute('stroke', isDark ? 'none' : '#D4D0C8');
+        c.setAttribute('stroke-width', '2');
+      });
+
+      const pct = Math.round(lerp(20, 99, easeOutExpo(clamp((dt - 0.15) / 1.4))));
+      $('s3-progress-fill').style.width = `${pct}%`;
+      $('s3-pct').textContent = `${pct}%`;
+
+      const setDone = (id, done) => {
+        const el = $(id);
+        el.textContent = done ? 'Done' : 'Pending';
+        el.className = done ? 's3-pill done' : 's3-pill';
+      };
+      setDone('s3-p1', dt > 0.7);
+      setDone('s3-p2', dt > 1.15);
+      $('s3-spin').style.transform = `rotate(${dt * 420}deg)`;
+      $('s3-caption').style.opacity = String(easeOutCubic(clamp((dt - 0.65) / 0.35)));
+    }
+
+    // 4. SCENE 4: 10.0 -> 15.0
+    if (showScene('scene4', t >= 10.0 && t < 15.0, lerp(1.0, 1.04, (t - 10.0) / 5.0))) {
+      const dt = t - 10.0;
+      const box = $('s4-center-box');
+      const txt = $('s4-center-text');
+
+      if (dt < 2.0) {
+        txt.innerHTML = 'Thousands of contacts on your list.';
+        box.style.opacity = String(easeOutCubic(clamp((dt - 0.25) / 0.3)));
+      } else if (dt < 3.5) {
+        txt.innerHTML = '<span class="accent" style="font-weight:800;">80%</span> of them never open an email.';
+      } else {
+        txt.innerHTML = 'You still pay for <span class="accent" style="font-weight:800;">every single one.</span>';
+      }
+
+      s4Dots.forEach((d) => {
+        const unfold = easeOutExpo(clamp((dt - d.dist * 0.55) / 0.35));
+        let fill = '#111111', stroke = 'none', sw = 0, r = 14.5 * unfold;
+
+        if (dt >= 2.0) {
+          const hollowWave = clamp((dt - 2.0 - d.c * 0.028) / 0.22);
+          if (!d.opener && hollowWave > 0.4) {
+            fill = 'none';
+            stroke = '#8E8A82';
+            sw = 2;
+          }
+        }
+        if (dt >= 3.5) {
+          const redWave = clamp((dt - 3.5 - d.c * 0.032) / 0.18);
+          if (!d.opener && redWave > 0.35) {
+            fill = '#F2381A';
+            stroke = 'none';
+            sw = 0;
+            r = 14.5 * lerp(0.85, 1.0, redWave);
+          }
+        }
+        d.el.setAttribute('r', Math.max(0, r).toFixed(2));
+        d.el.setAttribute('fill', fill);
+        d.el.setAttribute('stroke', stroke);
+        d.el.setAttribute('stroke-width', sw);
+      });
+    }
+
+    // 5. SCENE 5: 15.0 -> 18.0
+    if (showScene('scene5', t >= 15.0 && t < 18.0, lerp(1.0, 1.04, (t - 15.0) / 3.0))) {
+      const dt = t - 15.0;
+      const scrollIdx = easeInOutCubic(clamp(dt / 2.2)) * (s5Prices.length - 1);
+      const spacing = 175;
+      s5Els.forEach((el, i) => {
+        const dy = (i - scrollIdx) * spacing;
+        const dist = Math.abs(i - scrollIdx);
+        const isLastRed = (i === s5Prices.length - 1) && scrollIdx > 4.5;
+        el.style.transform = `translateY(${dy.toFixed(1)}px)`;
+        el.style.opacity = String(clamp(1 - dist * 0.42, 0.08, 1));
+        el.style.color = isLastRed ? '#F2381A' : (dist < 0.45 ? '#111111' : '#C8C4BA');
+      });
+
+      $('s5-left-text').innerHTML = dt < 2.1
+        ? 'Calculating your bill...'
+        : '<strong style="color:#111;">Your</strong> list grew. So did the bill.';
+
+      const ringEl = $('s5-ring');
+      if (dt > 2.2) {
+        const rp = clamp((dt - 2.2) / 0.6);
+        ringEl.style.display = 'block';
+        ringEl.style.left = '995px';
+        ringEl.style.top = '450px';
+        ringEl.style.transform = `scale(${lerp(0.6, 1.45, easeOutExpo(rp))})`;
+        ringEl.style.opacity = String(1 - rp * 0.8);
+      } else {
+        ringEl.style.display = 'none';
+      }
+    }
+
+    // 6. SCENE 6: 18.0 -> 24.5
+    if (showScene('scene6', t >= 18.0 && t < 24.5, lerp(1.0, 1.04, (t - 18.0) / 6.5))) {
+      const dt = t - 18.0;
+      const isErr = dt >= 3.8;
+
+      $('s6-caption').innerHTML = isErr
+        ? '<span class="muted">[</span>&nbsp;&nbsp;And your email tool can\'t <span class="accent" style="font-weight:600;">even talk to them.</span>&nbsp;&nbsp;<span class="muted">]</span>'
+        : '<span class="muted">[</span>&nbsp;&nbsp;Your team ships with AI agents now.&nbsp;&nbsp;<span class="muted">]</span>';
+      $('s6-caption').style.opacity = String(easeOutCubic(clamp(dt / 0.35)));
+
+      const termEl = $('s6-term');
+      const splitP = easeInOutCubic(clamp((dt - 1.6) / 0.6));
+      const termX = lerp(-430, -490, splitP);
+      const termEnter = spring(dt, 230, 22);
+      termEl.style.left = `${960 + termX - 340}px`;
+      termEl.style.top = '345px';
+      termEl.style.transform = `scale(${lerp(0.92, 1.0, termEnter)})`;
+      termEl.style.opacity = String(clamp(dt / 0.25));
+
+      const cmdStr = 'send the launch email to my hot leads';
+      const chars = Math.floor(clamp((dt - 0.3) / 1.2) * cmdStr.length);
+      $('s6-cmd').textContent = cmdStr.slice(0, chars);
+      $('s6-cursor').style.display = (dt < 1.8) ? 'inline-block' : 'none';
+      $('s6-line2').style.display = (dt >= 1.85 && !isErr) ? 'block' : 'none';
+      $('s6-err').style.display = isErr ? 'block' : 'none';
+      $('s6-prompt2').style.display = dt >= 4.2 ? 'block' : 'none';
+
+      // Right tool card
+      const toolEl = $('s6-tool');
+      const toolP = spring(dt - 1.7, 230, 22);
+      toolEl.style.display = dt >= 1.7 ? 'block' : 'none';
+      toolEl.style.left = '1165px';
+      toolEl.style.top = '370px';
+      toolEl.style.opacity = String(clamp(toolP));
+      toolEl.style.transform = `scale(${lerp(0.9, 1.0, toolP)})`;
+
+      // Connector + Red packet + X badge
+      const conn = $('s6-conn');
+      conn.style.display = dt >= 2.2 ? 'block' : 'none';
+      conn.style.left = '820px';
+      conn.style.top = '490px';
+      const pktP = clamp((dt - 2.3) / 1.2);
+      $('s6-packet').setAttribute('cx', lerp(20, 160, easeOutCubic(pktP)));
+      $('s6-packet').style.display = isErr ? 'none' : 'block';
+
+      const xBadge = $('s6-x-badge');
+      const xRing = $('s6-x-ring');
+      if (isErr) {
+        const xs = spring(dt - 3.8, 320, 18);
+        xBadge.style.display = 'block';
+        xBadge.setAttribute('transform', `translate(160,60) scale(${xs})`);
+        const rp = clamp((dt - 3.8) / 1.2);
+        xRing.style.display = 'block';
+        xRing.setAttribute('r', lerp(24, 68, easeOutExpo(rp)));
+        xRing.setAttribute('opacity', String(1 - rp));
+      } else {
+        xBadge.style.display = 'none';
+        xRing.style.display = 'none';
+      }
+    }
+
+    // 7. SCENE 7: 24.5 -> 28.0 ("well... now it can.")
+    if (showScene('scene7', t >= 24.5 && t < 28.0, 1.0)) {
+      const dt = t - 24.5;
+      const pullP = easeInOutCubic(clamp((dt - 1.3) / 0.8));
+      const fSize = lerp(310, 74, pullP);
+      const txtEl = $('s7-text');
+      txtEl.style.fontSize = `${fSize}px`;
+
+      const dotSize = lerp(52, 16, pullP);
+      const dotEl = $('s7-dot');
+      dotEl.style.width = `${dotSize}px`;
+      dotEl.style.height = `${dotSize}px`;
+
+      // Reveal "now" and "it can."
+      const nowP = easeOutExpo(clamp((dt - 1.55) / 0.35));
+      const canP = easeOutExpo(clamp((dt - 2.1) / 0.35));
+      $('s7-now').style.opacity = String(nowP);
+      $('s7-now').style.display = dt > 1.5 ? 'inline' : 'none';
+      $('s7-can').style.opacity = String(canP);
+      $('s7-can').style.display = dt > 2.05 ? 'inline' : 'none';
+
+      // Collapse words at end into the red dot (dt 3.0 -> 3.5)
+      if (dt > 3.0) {
+        const colP = easeInExpo((dt - 3.0) / 0.5);
+        $('s7-well').style.opacity = String(1 - colP);
+        $('s7-now').style.opacity = String(1 - colP);
+        $('s7-can').style.opacity = String(1 - colP);
+        dotEl.style.transform = `scale(${lerp(1, 3.2, colP)})`;
+      } else {
+        $('s7-well').style.opacity = '1';
+        dotEl.style.transform = `scale(${spring(dt - 0.45, 280, 18)})`;
+      }
+    }
+
+    // 8. SCENE 8: 28.0 -> 30.8 (Lumail Brand Reveal)
+    if (showScene('scene8', t >= 28.0 && t < 30.8, lerp(1.0, 1.04, (t - 28.0) / 2.8))) {
+      const dt = t - 28.0;
+      const burstP = easeOutExpo(clamp(dt / 0.9));
+      s8Particles.forEach((p) => {
+        const r = lerp(20, p.rad, burstP);
+        p.el.setAttribute('cx', (280 + Math.cos(p.angle) * r).toFixed(1));
+        p.el.setAttribute('cy', (280 + Math.sin(p.angle) * r).toFixed(1));
+        p.el.setAttribute('opacity', String(1 - clamp((dt - 0.3) / 0.7)));
+      });
+      s8Ring.setAttribute('r', lerp(40, 230, burstP));
+      s8Ring.setAttribute('opacity', String(1 - clamp(dt / 0.9)));
+
+      const iconS = spring(dt, 260, 20);
+      $('s8-icon').style.transform = `scale(${iconS})`;
+
+      const wmP = easeOutExpo(clamp((dt - 0.55) / 0.55));
+      $('s8-wordmark').style.width = `${wmP * 525}px`;
+      $('s8-wordmark').style.marginLeft = `${wmP * 32}px`;
+      $('s8-wordmark').style.opacity = String(clamp(wmP * 1.4));
+
+      const tagP = easeOutExpo(clamp((dt - 1.1) / 0.45));
+      $('s8-tagline').style.opacity = String(tagP);
+      $('s8-tagline').style.transform = `translateY(${lerp(18, 0, tagP)}px)`;
+    }
+
+    // 9. SCENE 9: 30.8 -> 34.8 (Hub & Spoke)
+    if (showScene('scene9', t >= 30.8 && t < 34.8, lerp(1.0, 1.04, (t - 30.8) / 4.0))) {
+      const dt = t - 30.8;
+      $('s9-title').style.opacity = String(easeOutCubic(clamp(dt / 0.35)));
+      $('s9-center').style.transform = `scale(${spring(dt, 250, 22)})`;
+
+      const nodes = ['s9-n1', 's9-n2', 's9-n3', 's9-n4'];
+      const wires = ['s9-w1', 's9-w2', 's9-w3', 's9-w4'];
+      const pulses = ['s9-p1', 's9-p2', 's9-p3', 's9-p4'];
+
+      nodes.forEach((id, i) => {
+        const ndt = dt - 0.25 - i * 0.14;
+        const s = spring(ndt, 260, 21);
+        $(id).style.transform = `scale(${s})`;
+        $(id).style.opacity = String(clamp(ndt * 4));
+
+        const wire = $(wires[i]);
+        const len = wire.getTotalLength();
+        const wp = easeOutExpo(clamp((dt - 0.2 - i * 0.12) / 0.5));
+        wire.style.strokeDasharray = `${len}`;
+        wire.style.strokeDashoffset = `${len * (1 - wp)}`;
+
+        const pulse = $(pulses[i]);
+        if (wp > 0.8) {
+          const pp = ((dt * 0.9 + i * 0.25) % 1);
+          const pt = wire.getPointAtLength(len * pp);
+          pulse.setAttribute('cx', pt.x);
+          pulse.setAttribute('cy', pt.y);
+          pulse.setAttribute('opacity', '1');
+        } else {
+          pulse.setAttribute('opacity', '0');
+        }
+      });
+
+      const bp = $('s9-bottom-pill');
+      const bdt = dt - 1.5;
+      bp.style.opacity = String(clamp(bdt * 3));
+      bp.style.transform = `scale(${spring(bdt, 260, 22)})`;
+      const toolsCount = Math.round(lerp(58, 126, easeOutExpo(clamp((dt - 1.7) / 1.1))));
+      bp.innerHTML = `${toolsCount} tools &nbsp;&bull;&nbsp; MCP &nbsp;&bull;&nbsp; API &nbsp;&bull;&nbsp; CLI`;
+    }
+
+    // 10. SCENE 10: 34.8 -> 38.8 (Live Terminal + Grid)
+    if (showScene('scene10', t >= 34.8 && t < 38.8, lerp(1.0, 1.04, (t - 34.8) / 4.0))) {
+      const dt = t - 34.8;
+      $('s10-term').style.transform = `scale(${spring(dt, 240, 22)})`;
+      $('s10-term').style.opacity = String(clamp(dt * 4));
+
+      const q = 'who clicked pricing but never bought?';
+      const qc = Math.floor(clamp((dt - 0.3) / 0.85) * q.length);
+      $('s10-cmd').textContent = q.slice(0, qc);
+      $('s10-cur').style.display = dt < 1.3 ? 'inline-block' : 'none';
+
+      $('s10-l1').style.display = dt >= 1.35 ? 'block' : 'none';
+      $('s10-l2').style.display = dt >= 2.0 ? 'block' : 'none';
+      $('s10-l3').style.display = dt >= 2.65 ? 'block' : 'none';
+      $('s10-l4').style.display = dt >= 3.25 ? 'block' : 'none';
+
+      $('s10-top-pill').style.display = (dt >= 1.35 && dt < 2.05) ? 'block' : 'none';
+      $('s10-hot-pill').style.display = dt >= 2.05 ? 'block' : 'none';
+      const wfS = spring(dt - 2.7, 280, 20);
+      $('s10-wf-pill').style.transform = `scale(${wfS})`;
+      $('s10-wf-pill').style.opacity = String(clamp((dt - 2.7) * 4));
+
+      s10Dots.forEach((d) => {
+        const diag = (d.r + (9 - d.c)) / 18;
+        const unfold = easeOutExpo(clamp((dt - diag * 0.4) / 0.35));
+        let fill = '#161616';
+        let ringOp = 0;
+        if (dt >= 1.4 && d.hot) fill = '#F2381A';
+        else if (dt >= 1.4 && !d.hot) fill = '#D8D4CA';
+        if (dt >= 2.1 && d.hot) ringOp = clamp((dt - 2.1) * 3) * 0.45;
+        if (dt >= 2.8 && d.hot) fill = '#E2DDD3';
+
+        d.dot.setAttribute('r', (14 * unfold).toFixed(2));
+        d.dot.setAttribute('fill', fill);
+        d.ring.setAttribute('opacity', String(dt >= 2.8 ? 0 : ringOp));
+      });
+    }
+
+    // 11. SCENE 11: 38.8 -> 42.5 (Pricing)
+    if (showScene('scene11', t >= 38.8 && t < 42.5, lerp(1.0, 1.04, (t - 38.8) / 3.7))) {
+      const dt = t - 38.8;
+      $('s11-h1').style.opacity = String(easeOutCubic(clamp(dt / 0.35)));
+      const h2p = easeOutExpo(clamp((dt - 0.4) / 0.4));
+      $('s11-h2').style.opacity = String(h2p);
+      $('s11-h2').style.transform = `translateY(${lerp(24, 0, h2p)}px)`;
+
+      const c1s = spring(dt - 0.85, 250, 21);
+      const c2s = spring(dt - 1.0, 250, 21);
+      $('s11-c1').style.transform = `scale(${c1s})`;
+      $('s11-c1').style.opacity = String(clamp((dt - 0.85) * 4));
+      $('s11-c2').style.transform = `scale(${c2s})`;
+      $('s11-c2').style.opacity = String(clamp((dt - 1.0) * 4));
+
+      const cnt = Math.round(lerp(0, 250000, easeOutExpo(clamp((dt - 1.15) / 1.7))));
+      $('s11-count').textContent = cnt.toLocaleString('en-US');
+      $('s11-sub').style.opacity = String(easeOutCubic(clamp((dt - 2.1) / 0.4)));
+    }
+
+    // 12. SCENE 12: 42.5 -> 45.0 (End Card)
+    if (showScene('scene12', t >= 42.5, lerp(1.0, 1.03, (t - 42.5) / 2.5))) {
+      const dt = t - 42.5;
+      $('s12-logo').style.transform = `scale(${spring(dt, 250, 21)})`;
+      $('s12-logo').style.opacity = String(clamp(dt * 4));
+
+      const btnS = spring(dt - 0.35, 260, 21);
+      // Click press at dt 1.3..1.6
+      const clickDown = clamp((dt - 1.3) / 0.12) * (1 - clamp((dt - 1.48) / 0.16));
+      const pressScale = 1 - clickDown * 0.055;
+      $('s12-btn').style.transform = `scale(${(btnS * pressScale).toFixed(4)})`;
+      $('s12-btn').style.opacity = String(clamp((dt - 0.35) * 4));
+
+      $('s12-sub').style.opacity = String(easeOutCubic(clamp((dt - 1.45) / 0.4)));
+
+      // Cursor glide from bottom-right to CTA button
+      const curP = easeOutExpo(clamp((dt - 0.65) / 0.65));
+      const curX = lerp(1240, 1075, curP);
+      const curY = lerp(890, 650, curP);
+      $('s12-cursor').style.left = `${curX}px`;
+      $('s12-cursor').style.top = `${curY}px`;
+      $('s12-cursor').style.opacity = String(clamp((dt - 0.65) * 5));
+      $('s12-cursor').style.transform = `scale(${1 - clickDown * 0.14})`;
+    }
+  };
+
+  // Interactive preview if opened directly in browser
+  if (!location.search.includes('render=1')) {
+    window.seek(0);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lanch Test 1 — URL-to-Showreel Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0E0E10;
+      --panel: #16161A;
+      --panel-2: #1E1E24;
+      --border: #2B2B33;
+      --text: #F4F4F5;
+      --muted: #9898A4;
+      --accent: #F2381A;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Google Sans', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      height: 62px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .logo-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .url-bar {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      max-width: 740px;
+      margin-left: 10px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      width: 100%;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      overflow: hidden;
+    }
+
+    .editor {
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel-2);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .section-head span.time {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .section-body {
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section.open .section-body {
+      display: flex;
+    }
+
+    label {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="color"] {
+      width: 38px;
+      height: 34px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 18px 24px;
+      gap: 14px;
+    }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #F4F1EA;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .stage-box iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      border: none;
+      transform-origin: top left;
+      pointer-events: none;
+    }
+
+    .transport {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .transport input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .timecode {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 90px;
+      text-align: right;
+    }
+
+    .scene-pills {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .output-panel {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      max-height: 110px;
+      overflow-y: auto;
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    /* AI Prompt & Paste JSON Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 760px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .modal textarea {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo-badge" id="hdr-badge">L</div>
+    <div class="brand-title">Lanch Test 1</div>
+    <div class="url-bar">
+      <input id="site-url" type="text" placeholder="Paste any website URL (e.g. https://akr-vid.vercel.app)" />
+      <button id="btn-analyze" class="btn-secondary">Analyze Site</button>
+      <button id="btn-ai-modal" class="btn-secondary">AI Prompt / Paste</button>
+    </div>
+    <div class="actions">
+      <button id="btn-draft" class="btn-secondary">Draft MP4 (30fps)</button>
+      <button id="btn-render" class="btn-primary">Render 60fps MP4</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="editor" id="editor"></aside>
+    <section class="workspace">
+      <div class="stage-box" id="stage-box">
+        <iframe id="preview-frame" src="/preview"></iframe>
+      </div>
+      <div class="transport">
+        <button id="btn-play" class="btn-secondary" style="min-width:74px;">Play</button>
+        <input id="scrubber" type="range" min="0" max="45" step="0.016" value="0.5" />
+        <div class="timecode" id="timecode">0.50s / 45.0s</div>
+      </div>
+      <div class="scene-pills" id="scene-pills"></div>
+      <div class="output-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:600;">Render Output</span>
+          <a id="download-link" href="#"
+            style="display:none;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none;">Download
+            MP4</a>
+        </div>
+        <div class="log-box" id="log-box">Ready. Paste a URL, click Analyze Site, or use AI Prompt / Paste to auto-fill
+          every scene.</div>
+        <video id="result-video" controls style="display:none;"></video>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="ai-modal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>AI Script Generator &amp; JSON Fetch</h2>
+        <button class="btn-secondary" id="btn-close-modal">Close</button>
+      </div>
+      <p>1. Copy this prompt and give it (along with your website URL) to your favorite AI (Gemini, Claude, ChatGPT). It
+        will write punchy, accurate copy for all 12 scenes as a single JSON object.</p>
+      <textarea id="ai-prompt-text" rows="8" readonly></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-secondary" id="btn-copy-prompt">Copy Prompt</button>
+      </div>
+      <p>2. Paste the JSON returned by your AI below and click <strong>Apply to Video</strong> to auto-fill every tile
+        and update the preview instantly.</p>
+      <textarea id="ai-json-input" rows="8" placeholder='Paste AI JSON here (```json ... ``` or raw {...})'></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-primary" id="btn-apply-json">Apply to Video</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        id: 'brand', title: 'Brand & Accent', time: 0.0, fields: [
+          { key: 'brandName', label: 'Brand Name' },
+          { key: 'domain', label: 'Domain' },
+          { key: 'logoLetter', label: 'Icon Letter' },
+          { key: 'accentColor', label: 'Accent Color', type: 'color' },
+        ]
+      },
+      {
+        id: 's1', title: '1. Hook ("Let\'s talk...")', time: 0.5, fields: [
+          { key: 'hookIntro', label: 'Intro Text' },
+          { key: 'hookAccent', label: 'Accent Word' },
+          { key: 'hookHero', label: 'Big Hero Word' },
+        ]
+      },
+      {
+        id: 's2', title: '2. Year Countdown', time: 4.5, fields: [
+          { key: 's2Caption', label: 'Top Caption' },
+          { key: 's2FromYear', label: 'From Year', type: 'number' },
+          { key: 's2ToYear', label: 'To Year', type: 'number' },
+        ]
+      },
+      {
+        id: 's3', title: '3. Legacy Wizard UI', time: 7.5, fields: [
+          { key: 's3Title', label: 'Card Title' },
+          { key: 's3StepLabel', label: 'Step Label' },
+          { key: 's3Step1', label: 'Step 1' },
+          { key: 's3Step2', label: 'Step 2' },
+          { key: 's3Step3', label: 'Step 3' },
+          { key: 's3Step4', label: 'Step 4' },
+          { key: 's3Caption', label: 'Bottom Caption' },
+          { key: 's3CaptionAccent', label: 'Caption Accent' },
+        ]
+      },
+      {
+        id: 's4', title: '4. Dot Matrix Stat', time: 11.0, fields: [
+          { key: 's4Line1', label: 'Beat 1 Text' },
+          { key: 's4Line2Accent', label: 'Beat 2 Stat' },
+          { key: 's4Line2Rest', label: 'Beat 2 Text' },
+          { key: 's4Line3Prefix', label: 'Beat 3 Prefix' },
+          { key: 's4Line3Accent', label: 'Beat 3 Accent' },
+        ]
+      },
+      {
+        id: 's5', title: '5. Rising Price Wheel', time: 16.0, fields: [
+          { key: 's5Left1', label: 'Left Label 1' },
+          { key: 's5Left2', label: 'Left Label 2' },
+          { key: 's5Prices', label: 'Prices (comma-separated)' },
+        ]
+      },
+      {
+        id: 's6', title: '6. Disconnected Tool', time: 19.5, fields: [
+          { key: 's6Caption1', label: 'Caption 1' },
+          { key: 's6Cmd', label: 'Terminal Command' },
+          { key: 's6OldTool', label: 'Old Tool Title' },
+          { key: 's6Caption2', label: 'Error Caption' },
+          { key: 's6Caption2Accent', label: 'Error Caption Accent' },
+          { key: 's6ErrTitle', label: 'Error Title' },
+          { key: 's6ErrSub', label: 'Error Subtitle' },
+        ]
+      },
+      {
+        id: 's7', title: '7. Pivot ("well... now it can.")', time: 26.0, fields: [
+          { key: 's7Word1', label: 'Word 1' },
+          { key: 's7Word2', label: 'Word 2' },
+          { key: 's7Word3', label: 'Accent Word' },
+        ]
+      },
+      {
+        id: 's8', title: '8. Brand Reveal', time: 29.2, fields: [
+          { key: 's8Tagline', label: 'Tagline' },
+          { key: 's8TaglineAccent', label: 'Tagline Accent' },
+        ]
+      },
+      {
+        id: 's9', title: '9. Hub & Spoke', time: 32.5, fields: [
+          { key: 's9Title', label: 'Headline' },
+          { key: 's9TitleAccent', label: 'Headline Accent' },
+          { key: 's9ToolsCount', label: 'Tools Count', type: 'number' },
+          { key: 's9ToolsSuffix', label: 'Tools Pill Suffix' },
+        ]
+      },
+      {
+        id: 's10', title: '10. Live Execution', time: 36.5, fields: [
+          { key: 's10Cmd', label: 'Prompt Query' },
+          { key: 's10Log1Cmd', label: 'Log 1 Command' },
+          { key: 's10Log1Res', label: 'Log 1 Result' },
+          { key: 's10Log2Cmd', label: 'Log 2 Command' },
+          { key: 's10Log2Res', label: 'Log 2 Result' },
+          { key: 's10Log3Cmd', label: 'Log 3 Command' },
+          { key: 's10Log3Res', label: 'Log 3 Result' },
+          { key: 's10DoneText', label: 'Done Message' },
+          { key: 's10WorkflowPill', label: 'Bottom Pill' },
+        ]
+      },
+      {
+        id: 's11', title: '11. Value / Pricing Cards', time: 40.5, fields: [
+          { key: 's11Line1', label: 'Headline 1' },
+          { key: 's11Line2', label: 'Headline 2 (Accent)' },
+          { key: 's11Card1Label', label: 'Card 1 Label' },
+          { key: 's11Card1Value', label: 'Card 1 Number', type: 'number' },
+          { key: 's11Card2Label', label: 'Card 2 Label' },
+          { key: 's11Card2Value', label: 'Card 2 Value' },
+          { key: 's11Sub', label: 'Footnote' },
+        ]
+      },
+      {
+        id: 's12', title: '12. End Card CTA', time: 43.8, fields: [
+          { key: 's12Cta', label: 'CTA Button Text' },
+          { key: 's12Sub', label: 'Subtext' },
+        ]
+      },
+    ];
+
+    let config = {};
+    let playing = false;
+    let currentT = 0.5;
+    let lastRaf = 0;
+
+    const frame = document.getElementById('preview-frame');
+    const stageBox = document.getElementById('stage-box');
+    const scrubber = document.getElementById('scrubber');
+    const timecode = document.getElementById('timecode');
+    const logBox = document.getElementById('log-box');
+
+    function resizePreview() {
+      frame.style.transform = `scale(${stageBox.clientWidth / 1920})`;
+    }
+    window.addEventListener('resize', resizePreview);
+    resizePreview();
+
+    function pushConfig() {
+      document.documentElement.style.setProperty('--accent', config.accentColor || '#F2381A');
+      document.getElementById('hdr-badge').textContent = (config.logoLetter || 'L').slice(0, 2);
+      if (frame.contentWindow && typeof frame.contentWindow.setConfig === 'function') {
+        frame.contentWindow.setConfig(config);
+      }
+    }
+
+    function seekTo(t) {
+      currentT = Math.max(0, Math.min(45, t));
+      scrubber.value = currentT;
+      timecode.textContent = `${currentT.toFixed(2)}s / 45.0s`;
+      if (frame.contentWindow && typeof frame.contentWindow.seek === 'function') {
+        frame.contentWindow.seek(currentT);
+      }
+    }
+
+    function buildEditor() {
+      const editor = document.getElementById('editor');
+      const pills = document.getElementById('scene-pills');
+      editor.innerHTML = '';
+      pills.innerHTML = '';
+
+      SCENES.forEach((sc, idx) => {
+        const sec = document.createElement('div');
+        sec.className = 'section' + (idx === 0 ? ' open' : '');
+        const head = document.createElement('div');
+        head.className = 'section-head';
+        head.innerHTML = `<span>${sc.title}</span><span class="time">${sc.time.toFixed(1)}s</span>`;
+        head.onclick = () => { sec.classList.toggle('open'); seekTo(sc.time); };
+        const body = document.createElement('div');
+        body.className = 'section-body';
+
+        sc.fields.forEach((f) => {
+          const lbl = document.createElement('label');
+          lbl.textContent = f.label;
+          if (f.type === 'color') {
+            const row = document.createElement('div'); row.className = 'color-row';
+            const cp = document.createElement('input'); cp.type = 'color'; cp.value = config[f.key] || '#F2381A';
+            const tx = document.createElement('input'); tx.type = 'text'; tx.value = config[f.key] || '#F2381A';
+            cp.oninput = () => { config[f.key] = cp.value; tx.value = cp.value; pushConfig(); };
+            tx.oninput = () => { config[f.key] = tx.value; if (/^#[0-9a-f]{6}$/i.test(tx.value)) cp.value = tx.value; pushConfig(); };
+            row.append(cp, tx); lbl.appendChild(row);
+          } else {
+            const inp = document.createElement('input');
+            inp.type = f.type || 'text';
+            inp.value = config[f.key] ?? '';
+            inp.oninput = () => { config[f.key] = f.type === 'number' ? Number(inp.value) : inp.value; pushConfig(); };
+            lbl.appendChild(inp);
+          }
+          body.appendChild(lbl);
+        });
+
+        sec.append(head, body);
+        editor.appendChild(sec);
+        if (idx > 0) {
+          const pill = document.createElement('button');
+          pill.className = 'pill'; pill.textContent = sc.title; pill.onclick = () => seekTo(sc.time);
+          pills.appendChild(pill);
+        }
+      });
+    }
+
+    function log(msg) {
+      const div = document.createElement('div');
+      div.textContent = msg;
+      logBox.appendChild(div);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    document.getElementById('btn-play').onclick = () => {
+      playing = !playing;
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      if (playing) { lastRaf = performance.now(); requestAnimationFrame(tick); }
+    };
+
+    function tick(now) {
+      if (!playing) return;
+      const dt = Math.min(0.05, (now - lastRaf) / 1000);
+      lastRaf = now;
+      let next = currentT + dt;
+      if (next >= 45) next = 0;
+      seekTo(next);
+      requestAnimationFrame(tick);
+    }
+
+    scrubber.oninput = () => { playing = false; document.getElementById('btn-play').textContent = 'Play'; seekTo(Number(scrubber.value)); };
+
+    document.getElementById('btn-analyze').onclick = async () => {
+      const url = document.getElementById('site-url').value.trim();
+      if (!url) return;
+      const btn = document.getElementById('btn-analyze');
+      btn.disabled = true; btn.textContent = 'Analyzing...';
+      log(`Analyzing ${url}...`);
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Analysis failed');
+        config = data.config;
+        buildEditor();
+        pushConfig();
+        seekTo(currentT);
+        log(`Loaded ${config.brandName} (${config.domain}) — all 12 scenes auto-filled.`);
+      } catch (e) {
+        log(`Error: ${e.message}`);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Analyze Site';
+      }
+    };
+
+    // AI Prompt Modal
+    const modal = document.getElementById('ai-modal');
+    document.getElementById('btn-ai-modal').onclick = () => {
+      const siteUrl = document.getElementById('site-url').value.trim() || (config.domain ? `https://${config.domain}` : 'https://example.com');
+      document.getElementById('ai-prompt-text').value =
+`You are a kinetic - typography motion director writing a 45 - second product launch film for:
+TARGET WEBSITE: ${ siteUrl }
+
+Visit/read the target website first. Extract its real product name, domain, brand color, core problem it solves, real features, real integrations, and real pricing/CTA. Never invent fake stats or use generic placeholder jargon.
+
+STORY ARC (12 scenes, 120 BPM, strict character limits so giant typography never wraps/clips):
+- Brand: vivid accent hex color (if site is monochrome, pick a punchy accent like #F2381A or #2563EB, never dark gray/black).
+- Scene 1 (Hook): "Let's talk" + 1-word topic + 1-word huge hero title (e.g. "Video", "Design", "Deploy").
+- Scene 2 (Old Era): Caption about how legacy tools in this space haven't changed + year countdown (e.g. 2026 -> 2014).
+- Scene 3 (Legacy Pain Card): A clunky 4-step manual checklist representing the old slow way + bottom caption.
+- Scene 4 (Dot Matrix): 3 short beats showing the hidden cost/waste of the old way (Beat 2 has a bold stat/word).
+- Scene 5 (Price/Time Wheel): Rising numbers showing the escalating cost/hours of the old way (5-6 comma-separated integers).
+- Scene 6 (Disconnected): Old tool failing vs modern workflow (terminal command + short error).
+- Scene 7 (Pivot): 3 short punchy words turning the story around (e.g. "well.." / "now" / "it can.").
+- Scene 8 (Brand Reveal): 2-part tagline (Part 1 normal + Part 2 in accent color).
+- Scene 9 (Hub & Spoke): Headline + 4 real tools/platforms this product connects with + tools/features count & suffix.
+- Scene 10 (Live Execution): A realistic prompt/command + 3 short action logs + final result + bottom badge.
+- Scene 11 (Value Cards): 2-line headline + 2 stat cards (Card 1: number or short word like "Unlimited"; Card 2: e.g. "$0" or "Instant") + footnote.
+- Scene 12 (End Card): Short CTA button text + 1-line subtext.
+
+Return ONLY valid JSON (no markdown explanation) using these exact keys:
+{
+  "brandName": "<Product Name>",
+  "domain": "<domain.com>",
+  "logoLetter": "<1 uppercase letter>",
+  "accentColor": "<#HEX>",
+  "bpm": 120,
+  "hookIntro": "<2-3 words, e.g. Let's talk>",
+  "hookAccent": "<1 word + period>",
+  "hookHero": "<1 short word, max 8 chars>",
+  "s2Caption": "<Short sentence ending in 'since'>",
+  "s2FromYear": 2026,
+  "s2ToYear": 2014,
+  "s3Title": "<2-3 words legacy task>",
+  "s3StepLabel": "Step 3 of 7",
+  "s3Step1": "<3-4 words>",
+  "s3Step2": "<3-4 words>",
+  "s3Step3": "<3-4 words>",
+  "s3Step4": "<3-4 words>",
+  "s3Caption": "<Short sentence>",
+  "s3CaptionAccent": "<2-3 words, e.g. Since 2014.>",
+  "s4Line1": "<5-7 words>",
+  "s4Line2Accent": "<1 stat or bold word>",
+  "s4Line2Rest": "<4-6 words>",
+  "s4Line3Prefix": "<3-4 words>",
+  "s4Line3Accent": "<2-3 words>",
+  "s5Left1": "<3-4 words>",
+  "s5Left2": "<5-7 words>",
+  "s5Prices": "49, 89, 149, 228, 328, 612",
+  "s6Caption1": "<5-7 words>",
+  "s6Cmd": "<short CLI/prompt command>",
+  "s6OldTool": "<Legacy tool v6.2>",
+  "s6Caption2": "<4-5 words>",
+  "s6Caption2Accent": "<3-4 words>",
+  "s6ErrTitle": "<Short error>",
+  "s6ErrSub": "<3 short phrases>",
+  "s7Word1": "well..",
+  "s7Word2": "<1 word>",
+  "s7Word3": "<2 words + period>",
+  "s8Tagline": "<4-6 words>",
+  "s8TaglineAccent": "<2-3 words + period>",
+  "s9Title": "<4-5 words>",
+  "s9TitleAccent": "<2-3 words + period>",
+  "s9Nodes": ["<Tool 1>", "<Tool 2>", "<Tool 3>", "<Tool 4>"],
+  "s9ToolsCount": 126,
+  "s9ToolsSuffix": "<e.g. features · API · CLI>",
+  "s10Cmd": "<short user query>",
+  "s10Log1Cmd": "<action_1>",
+  "s10Log1Arg": "<(arg)>",
+  "s10Log1Res": "<short result>",
+  "s10Log2Cmd": "<action_2>",
+  "s10Log2Arg": "<(arg)>",
+  "s10Log2Res": "<short result>",
+  "s10Log3Cmd": "<action_3>",
+  "s10Log3Arg": "<(arg)>",
+  "s10Log3Res": "<short result>",
+  "s10DoneText": "<Done. Short outcome.>",
+  "s10TopPill1": "<short badge>",
+  "s10TopPill2": "<short tag>",
+  "s10WorkflowPill": "<Product: Live>",
+  "s11Line1": "<4-5 words>",
+  "s11Line2": "<4-5 words>",
+  "s11Card1Label": "<2-3 words>",
+  "s11Card1Value": 250000,
+  "s11Card2Label": "<2-3 words>",
+  "s11Card2Value": "$0",
+  "s11Sub": "<Real pricing/free tier line from site>",
+  "s12Cta": "<Start free at domain>",
+  "s12Sub": "<Short trust line>"
+}`;
+      modal.classList.add('open');
+    };
+    document.getElementById('btn-close-modal').onclick = () => modal.classList.remove('open');
+    document.getElementById('btn-copy-prompt').onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById('ai-prompt-text').value);
+      document.getElementById('btn-copy-prompt').textContent = 'Copied!';
+      setTimeout(() => { document.getElementById('btn-copy-prompt').textContent = 'Copy Prompt'; }, 1500);
+    };
+    document.getElementById('btn-apply-json').onclick = () => {
+      try {
+        let raw = document.getElementById('ai-json-input').value.trim();
+        raw = raw.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+        const parsed = JSON.parse(raw);
+        config = { ...config, ...parsed };
+        buildEditor();
+        pushConfig();
+        seekTo(currentT);
+        modal.classList.remove('open');
+        log(`Applied AI JSON for ${config.brandName}.`);
+      } catch (e) {
+        alert('Invalid JSON: ' + e.message);
+      }
+    };
+
+    async function startRender(quality) {
+      const res = await fetch('/api/render', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config, quality }),
+      });
+      const data = await res.json();
+      if (!res.ok) log(`Error: ${data.error}`);
+    }
+    document.getElementById('btn-draft').onclick = () => startRender('draft');
+    document.getElementById('btn-render').onclick = () => startRender('final');
+
+    const ev = new EventSource('/api/events');
+    ev.addEventListener('status', (e) => {
+      const { busy } = JSON.parse(e.data);
+      document.getElementById('btn-draft').disabled = busy;
+      document.getElementById('btn-render').disabled = busy;
+    });
+    ev.addEventListener('log', (e) => log(JSON.parse(e.data).line));
+    ev.addEventListener('done', (e) => {
+      const { videoUrl, downloadUrl, filename } = JSON.parse(e.data);
+      const vid = document.getElementById('result-video');
+      vid.src = videoUrl; vid.style.display = 'block';
+      const dl = document.getElementById('download-link');
+      dl.href = downloadUrl; dl.download = filename; dl.style.display = 'inline';
+      log(`Ready: ${filename}`);
+    });
+    ev.addEventListener('error', (e) => { if (e.data) log(`Error: ${JSON.parse(e.data).message}`); });
+
+    frame.onload = () => { pushConfig(); seekTo(currentT); };
+    fetch('/api/config').then((r) => r.json()).then((c) => { config = c; buildEditor(); pushConfig(); seekTo(0.5); });
+  </script>
+</body>
+
+</html>
