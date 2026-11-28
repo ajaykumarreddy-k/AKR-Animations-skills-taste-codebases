@@ -1,7 +1,10 @@
 node_modules/
 work/
 output/
+uploads/
+beat_previews/
 captured/
 assets/
 previews/
+*.wav
 .DS_Store
