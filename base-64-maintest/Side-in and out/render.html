@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CONCEPTZILLA — Deterministic Render</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+  <style>
+    html, body { width: 100%; height: 100%; background: #000000; overflow: hidden; }
+  </style>
+  <script src="/vendor/gsap.min.js"></script>
+</head>
+<body>
+  <div id="wrap" class="cz-wrap">
+    <div id="stage" class="cz-stage">
+      <canvas id="gl-bg" width="720" height="540"></canvas>
+    </div>
+  </div>
+  <script type="module">
+    import { ConceptzillaEngine } from '/src/engine.js';
+
+    const wrap = document.getElementById('wrap');
+    const stage = document.getElementById('stage');
+    const canvasEl = document.getElementById('gl-bg');
+
+    function layout(w, h) {
+      wrap.style.width = `${w}px`;
+      wrap.style.height = `${h}px`;
+      stage.style.transform = `scale(${Math.min(w / 720, h / 540)})`;
+    }
+    layout(window.innerWidth, window.innerHeight);
+
+    const engine = new ConceptzillaEngine({ stageEl: stage, canvasEl, gsap: window.gsap });
+    window.__CZ_READY__ = false;
+    await engine.init();
+    window.__CZ_READY__ = true;
+
+    window.setupRender = ({ width = 720, height = 540 } = {}) => layout(width, height);
+    window.seekFrame = (t) => engine.seek(t);
+    window.getDuration = () => engine.getDuration();
+  </script>
+</body>
+</html>
