@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1440, height=1152, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>3D-View Any Site</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1440px;
+      height: 1152px;
+      overflow: hidden;
+      background: #F9FBFB;
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 1440px;
+      height: 1152px;
+      display: block;
+    }
+    #title-overlay {
+      position: fixed;
+      inset: 0;
+      width: 1440px;
+      height: 1152px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 64px;
+      opacity: 0;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 15, 18, 0.08);
+      border-radius: 999px;
+      padding: 8px 18px 8px 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      margin-bottom: 22px;
+    }
+    .brand-mark {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #0E0E10;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-name {
+      font-family: 'Geist', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: #111114;
+      text-transform: uppercase;
+    }
+    .statement-block {
+      text-align: center;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      max-width: 1320px;
+    }
+    .statement-line {
+      font-family: 'Geist', sans-serif;
+      font-weight: 500;
+      font-size: 72px;
+      color: #111114;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.24em;
+    }
+    .statement-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .italic-line {
+      margin-top: 16px;
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 80px;
+      line-height: 1.04;
+      color: #8B8B92;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas" width="1440" height="1152"></canvas>
+  <div id="title-overlay">
+    <div class="brand-pill" id="brand-pill">
+      <div class="brand-mark" id="brand-mark">AI</div>
+      <div class="brand-name" id="brand-name">BRAND</div>
+    </div>
+    <div class="statement-block">
+      <div class="statement-line" id="line-1"></div>
+      <div class="statement-line" id="line-2"></div>
+      <div class="italic-line" id="italic-line"></div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="/recrations/3d-view-any-site/render/scene.js"></script>
+</body>
+</html>

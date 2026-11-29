@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+  <title>Showreel Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #F2381A;
+      --accent-light: #FF7252;
+      --accent-dark: #B81D06;
+      --accent-soft: rgba(242, 56, 26, 0.14);
+      --accent-glow: rgba(242, 56, 26, 0.36);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #F4F1EA;
+      font-family: 'Google Sans', 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, #F9F7F2 0%, #F2EFE7 62%, #E6E1D6 100%);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+    }
+
+    .accent {
+      color: var(--accent);
+    }
+
+    .muted {
+      color: #8A867E;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    }
+
+    .red-orb {
+      display: inline-block;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, var(--accent-light) 0%, var(--accent) 52%, var(--accent-dark) 100%);
+      box-shadow: 0 10px 28px var(--accent-glow), inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .lumail-icon {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 26%;
+      background: linear-gradient(145deg, var(--accent-light) 0%, var(--accent) 55%, var(--accent-dark) 100%);
+      box-shadow: 0 18px 48px var(--accent-glow), 0 4px 12px rgba(0, 0, 0, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    /* Scene 1 */
+    #s1-talk-wrap {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    #s1-ring {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 2.5px solid var(--accent-glow);
+      pointer-events: none;
+    }
+
+    #s1-email-wrap {
+      position: absolute;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+    }
+
+    #s1-email-text {
+      font-size: 440px;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 0.9;
+      color: #111111;
+      white-space: nowrap;
+    }
+
+    #s1-email-orb {
+      width: 82px;
+      height: 82px;
+      margin-left: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Scene 2 */
+    #s2-bg-marquee {
+      position: absolute;
+      inset: -100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      opacity: 0.045;
+      font-size: 42px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #s2-caption {
+      position: absolute;
+      top: 300px;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: #55524C;
+    }
+
+    #s2-year-row {
+      position: absolute;
+      top: 400px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      font-size: 260px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #s2-digit-2,
+    #s2-digit-3 {
+      position: relative;
+      display: inline-block;
+      width: 152px;
+      height: 260px;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .odo-digit {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      line-height: 260px;
+    }
+
+    /* Scene 3 */
+    #s3-card {
+      width: 1420px;
+      height: 580px;
+      background: #FFFFFF;
+      border-radius: 36px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.07), 0 2px 10px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 46px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #s3-wave {
+      width: 100%;
+      height: 120px;
+    }
+
+    #s3-body {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 56px;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid #EFECE6;
+    }
+
+    #s3-title-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    #s3-check-box {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      border: 2.5px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #s3-progress-track {
+      flex: 1;
+      height: 12px;
+      background: #EAE7E0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    #s3-progress-fill {
+      height: 100%;
+      background: #1C1C1C;
+      border-radius: 99px;
+    }
+
+    .s3-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid #F3F0EA;
+      font-size: 27px;
+    }
+
+    .s3-step:last-child {
+      border-bottom: none;
+    }
+
+    .s3-step-left {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .s3-step-num {
+      font-size: 32px;
+      font-weight: 700;
+      width: 28px;
+    }
+
+    .s3-pill {
+      font-size: 18px;
+      font-weight: 600;
+      padding: 6px 18px;
+      border-radius: 10px;
+      background: #F4F2ED;
+      color: #8E8A82;
+    }
+
+    .s3-pill.done {
+      background: #E8F8EE;
+      color: #188B44;
+    }
+
+    #s3-caption {
+      position: absolute;
+      bottom: 118px;
+      font-size: 30px;
+      font-weight: 500;
+      color: #55524C;
+    }
+
+    /* Scene 4 */
+    #s4-grid {
+      width: 1820px;
+      height: 980px;
+    }
+
+    #s4-center-box {
+      position: absolute;
+      width: 780px;
+      height: 140px;
+      background: #F4F1EA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      border-radius: 8px;
+      padding: 0 24px;
+    }
+
+    /* Scene 5 */
+    #s5-left {
+      position: absolute;
+      left: 220px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 28px;
+      color: #6E6B64;
+      max-width: 560px;
+    }
+
+    #s5-wheel {
+      position: absolute;
+      right: 260px;
+      top: 0;
+      bottom: 0;
+      width: 680px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .s5-price {
+      position: absolute;
+      font-size: 164px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .s5-price small {
+      font-size: 56px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    /* Scene 6 */
+    #s6-caption {
+      position: absolute;
+      top: 170px;
+      font-size: 32px;
+      font-weight: 500;
+      color: #55524C;
+    }
+
+    .term-dark {
+      position: absolute;
+      width: 680px;
+      height: 410px;
+      background: #141210;
+      border-radius: 22px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.25);
+      padding: 24px 32px;
+      color: #F4F1EA;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .win-dots {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .win-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+    }
+
+    .s6-tool-card {
+      position: absolute;
+      width: 580px;
+      height: 360px;
+      background: #F6F4EF;
+      border: 1.5px solid #DDD8CE;
+      border-radius: 22px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.06);
+      padding: 22px 28px;
+    }
+
+    /* Scene 7 */
+    #s7-text {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      white-space: nowrap;
+    }
+
+    /* Scene 8 */
+    #s8-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #s8-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #s8-wordmark {
+      font-size: 152px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      color: #111111;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    #s8-tagline {
+      margin-top: 34px;
+      font-size: 40px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #2A2926;
+      text-align: center;
+      max-width: 1300px;
+    }
+
+    /* Scene 9 */
+    #s9-title {
+      position: absolute;
+      top: 95px;
+      font-size: 72px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-align: center;
+    }
+
+    .s9-pill {
+      position: absolute;
+      background: #FFFFFF;
+      border: 1.5px solid #E5E1D8;
+      border-radius: 999px;
+      padding: 18px 34px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+    }
+
+    #s9-bottom-pill {
+      position: absolute;
+      bottom: 92px;
+      background: #141210;
+      color: #FFFFFF;
+      padding: 16px 36px;
+      border-radius: 999px;
+      font-size: 27px;
+      font-weight: 600;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Scene 10 */
+    #s10-term {
+      position: absolute;
+      left: 110px;
+      top: 185px;
+      width: 940px;
+      height: 700px;
+      background: #FFFFFF;
+      border: 1.5px solid #E3DFD6;
+      border-radius: 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.06);
+      padding: 32px 44px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #s10-grid-wrap {
+      position: absolute;
+      right: 115px;
+      top: 195px;
+      width: 650px;
+      height: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s10-pill-top {
+      position: absolute;
+      top: -54px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    /* Scene 11 */
+    #s11-headline {
+      text-align: center;
+      font-size: 88px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+      max-width: 1500px;
+    }
+
+    #s11-cards {
+      display: flex;
+      gap: 36px;
+      margin-top: 64px;
+    }
+
+    .s11-card {
+      width: 470px;
+      height: 215px;
+      background: #FFFFFF;
+      border: 1.5px solid #E5E1D8;
+      border-radius: 26px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.05);
+      padding: 30px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Scene 12 */
+    #s12-btn {
+      margin-top: 56px;
+      background: linear-gradient(180deg, var(--accent-light) 0%, var(--accent) 100%);
+      color: #FFFFFF;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      padding: 26px 68px;
+      border-radius: 999px;
+      box-shadow: 0 18px 42px var(--accent-glow);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stage">
+    <div id="scene1" class="scene">
+      <div id="s1-ring"></div>
+      <div id="s1-talk-wrap">
+        <span id="s1-talk-orb" class="red-orb" style="width:24px;height:24px;"></span>
+        <span id="s1-talk-text"><span id="s1-intro">Let's talk</span> <span id="s1-talk-email"
+            class="accent">email.</span></span>
+      </div>
+      <div id="s1-email-wrap">
+        <span id="s1-email-text">Email</span><span id="s1-email-orb" class="red-orb"></span>
+      </div>
+    </div>
+
+    <div id="scene2" class="scene">
+      <div id="s2-bg-marquee"></div>
+      <div id="s2-caption"></div>
+      <div id="s2-year-row">
+        <span id="s2-prefix">20</span>
+        <span id="s2-digit-2"></span>
+        <span id="s2-digit-3"></span>
+        <span id="s2-orb" class="red-orb" style="width:42px;height:42px;margin-left:10px;"></span>
+      </div>
+    </div>
+
+    <div id="scene3" class="scene">
+      <div id="s3-card">
+        <svg id="s3-wave" viewBox="0 0 1292 120"></svg>
+        <div id="s3-body">
+          <div>
+            <div id="s3-title-row">
+              <div id="s3-check-box">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <div id="s3-title" style="font-size:58px;font-weight:800;letter-spacing:-0.04em;">Import contacts</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:24px;">
+              <span id="s3-step-label" style="font-size:24px;color:#7A766E;white-space:nowrap;">Step 3 of 7</span>
+              <div id="s3-progress-track">
+                <div id="s3-progress-fill" style="width:20%;"></div>
+              </div>
+              <span id="s3-pct" style="font-size:24px;font-weight:700;width:64px;text-align:right;">20%</span>
+            </div>
+          </div>
+          <div id="s3-steps">
+            <div class="s3-step">
+              <div class="s3-step-left"><span class="s3-step-num">1</span><span id="s3-st1">Upload your CSV</span></div>
+              <span id="s3-p1" class="s3-pill">Pending</span>
+            </div>
+            <div class="s3-step">
+              <div class="s3-step-left"><span class="s3-step-num">2</span><span id="s3-st2">Map 14 columns</span></div>
+              <span id="s3-p2" class="s3-pill">Pending</span>
+            </div>
+            <div class="s3-step">
+              <div class="s3-step-left"><span class="s3-step-num">3</span><span id="s3-st3">Confirm opt-ins</span></div>
+              <div style="display:flex;align-items:center;gap:14px;"><svg id="s3-spin" width="24" height="24"
+                  viewBox="0 0 24 24" fill="none" stroke="#9A968E" stroke-width="2.5">
+                  <path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round" />
+                </svg><span id="s3-p3" class="s3-pill">Pending</span></div>
+            </div>
+            <div class="s3-step">
+              <div class="s3-step-left"><span class="s3-step-num">4</span><span id="s3-st4">Wait for review</span></div>
+              <span id="s3-p4" class="s3-pill">Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="s3-caption"></div>
+    </div>
+
+    <div id="scene4" class="scene">
+      <svg id="s4-grid" viewBox="0 0 1820 980"></svg>
+      <div id="s4-center-box"><span id="s4-center-text"></span></div>
+    </div>
+
+    <div id="scene5" class="scene">
+      <div id="s5-left"><span style="font-size:24px;color:#88857E;">&#10022;</span><span id="s5-left-text"></span></div>
+      <div id="s5-wheel"></div>
+      <div id="s5-ring"
+        style="position:absolute;width:180px;height:180px;border-radius:50%;border:2px solid var(--accent-glow);pointer-events:none;">
+      </div>
+    </div>
+
+    <div id="scene6" class="scene">
+      <div id="s6-caption"></div>
+      <div id="s6-term" class="term-dark">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:44px;">
+          <div class="win-dots"><span class="win-dot" style="background:#FF5F56;"></span><span class="win-dot"
+              style="background:#FFBD2E;"></span><span class="win-dot" style="background:#27C93F;"></span></div>
+          <span class="mono" style="font-size:20px;color:#78746D;">claude</span>
+          <span style="width:58px;"></span>
+        </div>
+        <div class="mono" style="font-size:24px;line-height:1.65;">
+          <div><span style="color:#8A857C;">&gt;</span> <span id="s6-cmd"></span><span id="s6-cursor"
+              style="display:inline-block;width:12px;height:26px;background:#F4F1EA;vertical-align:middle;margin-left:3px;"></span>
+          </div>
+          <div id="s6-line2" style="margin-top:34px;color:#8A857C;display:none;"><span
+              style="color:#E89B4C;">&#10022;</span> Connecting to your tool...</div>
+          <div id="s6-err" style="margin-top:34px;display:none;">
+            <div id="s6-err-title" class="accent" style="font-weight:700;">&#10022; Error: no API access.</div>
+            <div id="s6-err-sub" style="color:#8A857C;margin-top:8px;">No MCP. No CLI. No agent support.</div>
+          </div>
+          <div id="s6-prompt2" style="margin-top:30px;display:none;"><span style="color:#8A857C;">&gt;</span> <span
+              style="display:inline-block;width:12px;height:26px;background:#F4F1EA;vertical-align:middle;"></span>
+          </div>
+        </div>
+      </div>
+      <div id="s6-tool" class="s6-tool-card">
+        <div
+          style="display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid #E3DFD6;">
+          <span id="s6-old-tool" class="mono" style="font-size:20px;color:#88857E;">Email tool v6.2</span>
+          <div style="display:flex;gap:8px;"><span
+              style="width:12px;height:12px;background:#DDD8CE;border-radius:2px;"></span><span
+              style="width:12px;height:12px;background:#DDD8CE;border-radius:2px;"></span><span
+              style="width:12px;height:12px;background:#DDD8CE;border-radius:2px;"></span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:120px 1fr;gap:24px;margin-top:26px;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="height:26px;background:#DFDBD2;border-radius:6px;"></div>
+            <div style="height:22px;background:#E9E6DE;border-radius:6px;width:85%;"></div>
+            <div style="height:22px;background:#E9E6DE;border-radius:6px;"></div>
+            <div style="height:22px;background:#E9E6DE;border-radius:6px;width:72%;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="height:36px;background:#ECE9E2;border-radius:8px;"></div>
+            <div style="height:28px;background:#ECE9E2;border-radius:8px;width:90%;"></div>
+            <div style="height:28px;background:#ECE9E2;border-radius:8px;width:78%;"></div>
+            <div style="height:28px;background:#ECE9E2;border-radius:8px;width:62%;"></div>
+          </div>
+        </div>
+      </div>
+      <svg id="s6-conn" width="320" height="120" viewBox="0 0 320 120" style="position:absolute;overflow:visible;">
+        <line x1="20" y1="60" x2="300" y2="60" stroke="#D2CCC2" stroke-width="3" stroke-dasharray="10 10" />
+        <circle id="s6-packet" cx="20" cy="60" r="10" fill="var(--accent)" />
+        <circle id="s6-x-ring" cx="160" cy="60" r="56" fill="none" stroke="var(--accent-glow)" stroke-width="2" />
+        <g id="s6-x-badge" transform="translate(160,60)">
+          <circle r="34" fill="var(--accent)" />
+          <path d="M-11 -11 L11 11 M11 -11 L-11 11" stroke="#FFF" stroke-width="5.5" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+
+    <div id="scene7" class="scene">
+      <div id="s7-text">
+        <span id="s7-well">well..</span><span id="s7-dot" class="red-orb"
+          style="display:inline-block;margin:0 8px 0 4px;"></span><span id="s7-now"
+          style="margin-left:14px;">now</span><span id="s7-can" class="accent" style="margin-left:16px;">it can.</span>
+      </div>
+    </div>
+
+    <div id="scene8" class="scene">
+      <svg id="s8-burst" width="560" height="560" viewBox="0 0 560 560"
+        style="position:absolute;pointer-events:none;"></svg>
+      <div id="s8-lockup">
+        <div id="s8-brand-row">
+          <div id="s8-icon" class="lumail-icon" style="width:154px;height:154px;font-size:84px;">L</div>
+          <div id="s8-wordmark">Lumail</div>
+        </div>
+        <div id="s8-tagline"></div>
+      </div>
+    </div>
+
+    <div id="scene9" class="scene">
+      <div id="s9-title"></div>
+      <svg id="s9-wires" width="1920" height="1080" viewBox="0 0 1920 1080"
+        style="position:absolute;inset:0;pointer-events:none;">
+        <circle cx="960" cy="545" r="145" fill="none" stroke="#E0DCD2" stroke-width="1.5" stroke-dasharray="6 8" />
+        <circle cx="960" cy="545" r="245" fill="none" stroke="#E8E4DA" stroke-width="1.5" stroke-dasharray="6 8" />
+        <path id="s9-w1" d="M 885 520 C 760 520, 680 390, 520 390" fill="none" stroke="#DFDBD1" stroke-width="2.5" />
+        <path id="s9-w2" d="M 1035 520 C 1160 520, 1240 390, 1400 390" fill="none" stroke="#DFDBD1"
+          stroke-width="2.5" />
+        <path id="s9-w3" d="M 885 570 C 760 570, 680 700, 520 700" fill="none" stroke="#DFDBD1" stroke-width="2.5" />
+        <path id="s9-w4" d="M 1035 570 C 1160 570, 1240 700, 1400 700" fill="none" stroke="#DFDBD1"
+          stroke-width="2.5" />
+        <circle id="s9-p1" r="6" fill="var(--accent)" />
+        <circle id="s9-p2" r="6" fill="var(--accent)" />
+        <circle id="s9-p3" r="6" fill="var(--accent)" />
+        <circle id="s9-p4" r="6" fill="var(--accent)" />
+      </svg>
+      <div id="s9-center" class="lumail-icon"
+        style="width:128px;height:128px;position:absolute;left:896px;top:481px;font-size:70px;">L</div>
+      <div id="s9-n1" class="s9-pill" style="left:215px;top:346px;width:320px;"><span
+          class="accent">&#10022;</span><span id="s9-nt1">Claude Code</span></div>
+      <div id="s9-n2" class="s9-pill" style="left:1385px;top:346px;width:270px;"><span>&#9678;</span><span
+          id="s9-nt2">Codex</span></div>
+      <div id="s9-n3" class="s9-pill" style="left:215px;top:656px;width:300px;"><span
+          style="color:#10A37F;">&#10047;</span><span id="s9-nt3">ChatGPT</span></div>
+      <div id="s9-n4" class="s9-pill" style="left:1385px;top:656px;width:270px;"><span>&#11041;</span><span
+          id="s9-nt4">Cursor</span></div>
+      <div id="s9-bottom-pill"></div>
+    </div>
+
+    <div id="scene10" class="scene">
+      <div id="s10-term">
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #EFECE6;">
+          <span class="mono" style="font-size:21px;font-weight:700;">claude</span>
+          <span id="s10-header-right" class="mono" style="font-size:20px;color:#8E8A82;">lumail &bull; 126 tools</span>
+        </div>
+        <div class="mono"
+          style="margin-top:30px;background:#F7F5F0;border:1px solid #E9E5DC;border-radius:14px;padding:22px 26px;font-size:24px;">
+          <span class="accent" style="font-weight:700;">&gt;</span> <span id="s10-cmd"></span><span id="s10-cur"
+            style="display:inline-block;width:11px;height:25px;background:#111;vertical-align:middle;margin-left:3px;"></span>
+        </div>
+        <div class="mono"
+          style="margin-top:34px;display:flex;flex-direction:column;gap:26px;font-size:22px;line-height:1.45;">
+          <div id="s10-l1" style="display:none;"></div>
+          <div id="s10-l2" style="display:none;"></div>
+          <div id="s10-l3" style="display:none;"></div>
+          <div id="s10-l4" style="display:none;margin-top:8px;"></div>
+        </div>
+      </div>
+      <div id="s10-grid-wrap">
+        <div id="s10-top-pill" class="s10-pill-top"
+          style="background:var(--accent-soft);color:var(--accent);display:none;">312 found</div>
+        <div id="s10-hot-pill" class="s10-pill-top" style="background:var(--accent);color:#FFFFFF;display:none;">
+          hot-lead</div>
+        <svg id="s10-grid" width="600" height="600" viewBox="0 0 600 600"></svg>
+        <div id="s10-wf-pill"
+          style="margin-top:26px;background:#141210;color:#FFF;padding:16px 34px;border-radius:999px;font-size:26px;font-weight:700;display:flex;align-items:center;gap:14px;box-shadow:0 14px 32px rgba(0,0,0,0.18);">
+          <span id="s10-wf-text">Workflow: Objections</span>
+          <span
+            style="display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--accent);align-items:center;justify-content:center;font-size:17px;">&#10003;</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="scene11" class="scene">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div id="s11-headline">
+          <div id="s11-h1"></div>
+          <div id="s11-h2" class="accent"></div>
+        </div>
+        <div id="s11-cards">
+          <div id="s11-c1" class="s11-card">
+            <div id="s11-c1-lbl" style="font-size:24px;color:#7E7A72;font-weight:500;">Contacts stored</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;"><span id="s11-count"
+                style="font-size:74px;font-weight:800;letter-spacing:-0.04em;font-variant-numeric:tabular-nums;">0</span><span
+                style="font-size:48px;color:#8E8A82;">+</span></div>
+          </div>
+          <div id="s11-c2" class="s11-card">
+            <div id="s11-c2-lbl" style="font-size:24px;color:#7E7A72;font-weight:500;">List-size fee</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;"><span id="s11-c2-val"
+                class="accent" style="font-size:74px;font-weight:800;letter-spacing:-0.04em;">$0</span><svg width="34"
+                height="34" viewBox="0 0 24 24" fill="var(--accent)">
+                <path
+                  d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7z" />
+              </svg></div>
+          </div>
+        </div>
+        <div id="s11-sub" style="margin-top:34px;font-size:24px;color:#8A867E;"></div>
+      </div>
+    </div>
+
+    <div id="scene12" class="scene">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div id="s12-logo" style="display:flex;align-items:center;gap:28px;">
+          <div id="s12-icon" class="lumail-icon" style="width:128px;height:128px;font-size:70px;">L</div>
+          <div id="s12-brand" style="font-size:132px;font-weight:800;letter-spacing:-0.045em;">Lumail</div>
+        </div>
+        <div id="s12-btn">Start free at lumail.io</div>
+        <div id="s12-sub" style="margin-top:34px;font-size:26px;color:#7E7A72;"></div>
+      </div>
+      <svg id="s12-cursor" width="44" height="44" viewBox="0 0 28 28"
+        style="position:absolute;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.25));">
+        <path d="M4 3L23 12.5L14.5 15.2L11.5 23.5L4 3Z" fill="#111111" stroke="#FFFFFF" stroke-width="2"
+          stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutExpo = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+      const easeInExpo = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : Math.pow(2, 10 * x - 10));
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+      const easeInOutCubic = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+      function spring(dt, stiffness = 260, damping = 22) {
+        if (dt <= 0) return 0;
+        if (dt > 1.5) return 1;
+        const w0 = Math.sqrt(stiffness), zeta = damping / (2 * w0);
+        if (zeta < 1) {
+          const wd = w0 * Math.sqrt(1 - zeta * zeta);
+          return 1 - Math.exp(-zeta * w0 * dt) * (Math.cos(wd * dt) + (zeta * w0 / wd) * Math.sin(wd * dt));
+        }
+        return 1 - Math.exp(-w0 * dt) * (1 + w0 * dt);
+      }
+      const $ = (id) => document.getElementById(id);
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      let CFG = {
+        brandName: 'Lumail', domain: 'lumail.io', logoLetter: 'L', accentColor: '#F2381A',
+        hookIntro: "Let's talk", hookAccent: 'email.', hookHero: 'Email',
+        s2Caption: "Email marketing tools haven't really changed since", s2FromYear: 2026, s2ToYear: 2014,
+        s3Title: 'Import contacts', s3StepLabel: 'Step 3 of 7', s3Step1: 'Upload your CSV', s3Step2: 'Map 14 columns', s3Step3: 'Confirm opt-ins', s3Step4: 'Wait for review',
+        s3Caption: 'Same CSV import. Same 7-step wizard.', s3CaptionAccent: 'Since 2014.',
+        s4Line1: 'Thousands of contacts on your list.', s4Line2Accent: '80%', s4Line2Rest: 'of them never open an email.', s4Line3Prefix: 'You still pay for', s4Line3Accent: 'every single one.',
+        s5Left1: 'Calculating your bill...', s5Left2: 'Your list grew. So did the bill.', s5Prices: '49, 89, 149, 228, 328, 612',
+        s6Caption1: 'Your team ships with AI agents now.', s6Cmd: 'send the launch email to my hot leads', s6OldTool: 'Email tool v6.2',
+        s6Caption2: "And your email tool can't", s6Caption2Accent: 'even talk to them.', s6ErrTitle: 'Error: no API access.', s6ErrSub: 'No MCP. No CLI. No agent support.',
+        s7Word1: 'well..', s7Word2: 'now', s7Word3: 'it can.',
+        s8Tagline: 'Email marketing your AI agent can', s8TaglineAccent: 'actually run.',
+        s9Title: 'Plug in the agent you', s9TitleAccent: 'already use.', s9Nodes: ['Claude Code', 'Codex', 'ChatGPT', 'Cursor'], s9ToolsCount: 126, s9ToolsSuffix: 'tools · MCP · API · CLI',
+        s10Cmd: 'who clicked pricing but never bought?',
+        s10Log1Cmd: 'query_subscribers', s10Log1Arg: '(clicked: "/pricing")', s10Log1Res: '312 subscribers',
+        s10Log2Cmd: 'bulk_add_tags', s10Log2Arg: '(tags: ["hot-lead"])', s10Log2Res: '312 tagged',
+        s10Log3Cmd: 'add_subscriber_to_workflow', s10Log3Arg: '(workflow: "Objections")', s10Log3Res: '312 enrolled',
+        s10DoneText: 'Done. The first email goes out in 2 hours.', s10TopPill1: '312 found', s10TopPill2: 'hot-lead', s10WorkflowPill: 'Workflow: Objections',
+        s11Line1: 'Pay for emails you send.', s11Line2: 'Never for contacts you store.', s11Card1Label: 'Contacts stored', s11Card1Value: 250000, s11Card2Label: 'List-size fee', s11Card2Value: '$0',
+        s11Sub: '3,000 emails/month free. Then from $20 for 40K.',
+        s12Cta: 'Start free at lumail.io', s12Sub: '3,000 emails/month free · no card'
+      };
+
+      let s5Prices = [49, 89, 149, 228, 328, 612];
+      let s5Els = [];
+      let lastT = 0;
+
+      // Pre-build Scene 2 odometer digit spans (avoids innerHTML thrashing at 60fps)
+      const odo2A = document.createElement('span'); odo2A.className = 'odo-digit';
+      const odo2B = document.createElement('span'); odo2B.className = 'odo-digit';
+      $('s2-digit-2').append(odo2A, odo2B);
+      const odo3A = document.createElement('span'); odo3A.className = 'odo-digit';
+      const odo3B = document.createElement('span'); odo3B.className = 'odo-digit';
+      $('s2-digit-3').append(odo3A, odo3B);
+
+      // Pre-build Scene 3 wave dots
+      const s3Dots = [];
+      for (let i = 0; i < 18; i++) {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', 36 + i * 72); c.setAttribute('cy', 60); c.setAttribute('r', 17);
+        $('s3-wave').appendChild(c); s3Dots.push(c);
+      }
+
+      // Pre-build Scene 4 dot matrix
+      const s4Dots = [];
+      for (let r = 0; r < 13; r++) {
+        for (let c = 0; c < 28; c++) {
+          if (r >= 5 && r <= 7 && c >= 8 && c <= 19) continue;
+          const circ = document.createElementNS(SVG_NS, 'circle');
+          circ.setAttribute('cx', 65 + c * 62.5); circ.setAttribute('cy', 55 + r * 72); circ.setAttribute('r', 15);
+          $('s4-grid').appendChild(circ);
+          const hash = Math.sin(r * 127.1 + c * 311.7) * 43758.5453;
+          s4Dots.push({ el: circ, r, c, dist: Math.hypot((c - 13.5) / 14, (r - 6) / 6.5), opener: (hash - Math.floor(hash)) < 0.20 });
+        }
+      }
+
+      // Pre-build Scene 8 burst
+      const s8Particles = [];
+      for (let i = 0; i < 24; i++) {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('r', i % 4 === 0 ? 6 : 3.5);
+        c.setAttribute('fill', i % 3 === 0 ? 'var(--accent)' : '#55524C');
+        $('s8-burst').appendChild(c);
+        s8Particles.push({ el: c, angle: (i / 24) * Math.PI * 2, rad: 140 + (i % 3) * 42 });
+      }
+      const s8Ring = document.createElementNS(SVG_NS, 'circle');
+      s8Ring.setAttribute('cx', 280); s8Ring.setAttribute('cy', 280); s8Ring.setAttribute('fill', 'none');
+      s8Ring.setAttribute('stroke', 'var(--accent-glow)'); s8Ring.setAttribute('stroke-width', '2');
+      $('s8-burst').appendChild(s8Ring);
+
+      // Pre-build Scene 10 grid
+      const s10Dots = [];
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          const idx = r * 10 + c, cx = 34 + c * 59, cy = 34 + r * 59;
+          const h = Math.sin(idx * 91.7 + 13.3) * 43758.5453;
+          const ring = document.createElementNS(SVG_NS, 'circle');
+          ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', 22);
+          ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', 'var(--accent)'); ring.setAttribute('stroke-width', '2'); ring.setAttribute('opacity', '0');
+          $('s10-grid').appendChild(ring);
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', 14);
+          $('s10-grid').appendChild(dot);
+          s10Dots.push({ dot, ring, r, c, hot: (h - Math.floor(h)) < 0.34 });
+        }
+      }
+
+      function hexToRgb(hex) {
+        const h = hex.replace('#', '');
+        if (h.length !== 6) return [242, 56, 26];
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+
+      window.setConfig = function (next) {
+        CFG = { ...CFG, ...next };
+        const [r, g, b] = hexToRgb(CFG.accentColor || '#F2381A');
+        const root = document.documentElement.style;
+        root.setProperty('--accent', CFG.accentColor || '#F2381A');
+        root.setProperty('--accent-light', `rgb(${Math.min(255, r + 36)}, ${Math.min(255, g + 56)}, ${Math.min(255, b + 56)})`);
+        root.setProperty('--accent-dark', `rgb(${Math.max(0, r - 48)}, ${Math.max(0, g - 28)}, ${Math.max(0, b - 18)})`);
+        root.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
+        root.setProperty('--accent-glow', `rgba(${r}, ${g}, ${b}, 0.36)`);
+
+        // Scene 1
+        $('s1-intro').textContent = CFG.hookIntro;
+        $('s1-talk-email').textContent = CFG.hookAccent;
+        $('s1-email-text').textContent = CFG.hookHero;
+        const heroLen = (CFG.hookHero || 'Email').length;
+        $('s1-email-text').style.fontSize = heroLen > 8 ? '280px' : heroLen > 6 ? '340px' : '440px';
+
+        // Scene 2
+        $('s2-bg-marquee').innerHTML = '';
+        for (let i = 0; i < 14; i++) {
+          const row = document.createElement('div');
+          row.textContent = (`  [ ${CFG.s2Caption} ]  `).repeat(4);
+          row.style.transform = `translateX(${(i % 2 === 0 ? -120 : -280)}px)`;
+          $('s2-bg-marquee').appendChild(row);
+        }
+        $('s2-caption').innerHTML = `<span class="muted">[</span>&nbsp;&nbsp;${CFG.s2Caption}&nbsp;&nbsp;<span class="muted">]</span>`;
+
+        // Scene 3
+        $('s3-title').textContent = CFG.s3Title;
+        $('s3-step-label').textContent = CFG.s3StepLabel;
+        $('s3-st1').textContent = CFG.s3Step1;
+        $('s3-st2').textContent = CFG.s3Step2;
+        $('s3-st3').textContent = CFG.s3Step3;
+        $('s3-st4').textContent = CFG.s3Step4;
+        $('s3-caption').innerHTML = `<span class="muted">[</span>&nbsp;&nbsp;${CFG.s3Caption} <span class="accent" style="font-weight:600;">${CFG.s3CaptionAccent}</span>&nbsp;&nbsp;<span class="muted">]</span>`;
+
+        // Scene 5
+        const parsedPrices = String(CFG.s5Prices || '49, 89, 149, 228, 328, 612')
+          .split(',').map((s) => parseInt(s.trim(), 10)).filter((n) => !Number.isNaN(n));
+        s5Prices = parsedPrices.length ? parsedPrices : [49, 89, 149, 228, 328, 612];
+        $('s5-wheel').innerHTML = '';
+        s5Els = s5Prices.map((p) => {
+          const d = document.createElement('div');
+          d.className = 's5-price';
+          d.innerHTML = `-$${p}<small>/mo</small>`;
+          $('s5-wheel').appendChild(d);
+          return d;
+        });
+
+        // Scene 6
+        $('s6-old-tool').textContent = CFG.s6OldTool;
+        $('s6-err-title').innerHTML = `&#10022; ${CFG.s6ErrTitle}`;
+        $('s6-err-sub').textContent = CFG.s6ErrSub;
+
+        // Scene 7
+        $('s7-well').textContent = CFG.s7Word1;
+        $('s7-now').textContent = CFG.s7Word2;
+        $('s7-can').textContent = CFG.s7Word3;
+
+        // Scene 8
+        const letter = (CFG.logoLetter || 'L').slice(0, 2);
+        $('s8-icon').textContent = letter;
+        $('s9-center').textContent = letter;
+        $('s12-icon').textContent = letter;
+        $('s8-wordmark').textContent = CFG.brandName;
+        $('s12-brand').textContent = CFG.brandName;
+        $('s8-tagline').innerHTML = `${CFG.s8Tagline} <span class="accent" style="font-weight:600;">${CFG.s8TaglineAccent}</span>`;
+
+        // Scene 9
+        $('s9-title').innerHTML = `${CFG.s9Title} <span class="accent">${CFG.s9TitleAccent}</span>`;
+        const nodes = Array.isArray(CFG.s9Nodes) ? CFG.s9Nodes : String(CFG.s9Nodes).split(',').map((s) => s.trim());
+        ['s9-nt1', 's9-nt2', 's9-nt3', 's9-nt4'].forEach((id, i) => { $(id).textContent = nodes[i] || `Agent ${i + 1}`; });
+
+        // Scene 10
+        $('s10-header-right').innerHTML = `${CFG.brandName.toLowerCase()} &bull; ${CFG.s9ToolsCount} tools`;
+        const bLower = CFG.brandName.toLowerCase().replace(/\s+/g, '');
+        $('s10-l1').innerHTML = `<div><span style="color:#22C55E;">&#9679;</span> <strong>${bLower}</strong> &middot; <strong>${CFG.s10Log1Cmd}</strong> <span style="color:#9A958C;">${CFG.s10Log1Arg}</span></div><div style="color:#8E8A82;padding-left:22px;margin-top:4px;">&#8627; ${CFG.s10Log1Res}</div>`;
+        $('s10-l2').innerHTML = `<div><span style="color:#22C55E;">&#9679;</span> <strong>${bLower}</strong> &middot; <strong>${CFG.s10Log2Cmd}</strong> <span style="color:#9A958C;">${CFG.s10Log2Arg}</span></div><div style="color:#8E8A82;padding-left:22px;margin-top:4px;">&#8627; ${CFG.s10Log2Res}</div>`;
+        $('s10-l3').innerHTML = `<div><span style="color:#22C55E;">&#9679;</span> <strong>${bLower}</strong> &middot; <strong>${CFG.s10Log3Cmd}</strong> <span style="color:#9A958C;">${CFG.s10Log3Arg}</span></div><div style="color:#8E8A82;padding-left:22px;margin-top:4px;">&#8627; ${CFG.s10Log3Res}</div>`;
+        $('s10-l4').innerHTML = `<div><span style="color:#22C55E;">&#9679;</span> <strong>${CFG.s10DoneText}</strong></div>`;
+        $('s10-top-pill').textContent = CFG.s10TopPill1;
+        $('s10-hot-pill').textContent = CFG.s10TopPill2;
+        $('s10-wf-text').textContent = CFG.s10WorkflowPill;
+
+        // Scene 11
+        $('s11-h1').textContent = CFG.s11Line1;
+        $('s11-h2').textContent = CFG.s11Line2;
+        $('s11-c1-lbl').textContent = CFG.s11Card1Label;
+        $('s11-c2-lbl').textContent = CFG.s11Card2Label;
+        $('s11-c2-val').textContent = CFG.s11Card2Value;
+        $('s11-sub').textContent = CFG.s11Sub;
+
+        // Scene 12
+        $('s12-btn').textContent = CFG.s12Cta;
+        $('s12-sub').textContent = CFG.s12Sub;
+
+        window.seek(lastT);
+      };
+
+      function showScene(id, active, scale = 1) {
+        const el = $(id);
+        if (!active) { el.style.display = 'none'; return false; }
+        el.style.display = 'flex';
+        el.style.transform = `scale(${scale.toFixed(5)})`;
+        return true;
+      }
+
+      window.seek = function (t) {
+        lastT = t;
+        if (showScene('scene1', t < 4.0, t < 1.5 ? lerp(1.0, 1.03, t / 1.5) : 1.0)) {
+          const talkWrap = $('s1-talk-wrap'), emailWrap = $('s1-email-wrap'), ring = $('s1-ring');
+          if (t < 1.5) {
+            talkWrap.style.display = 'flex'; emailWrap.style.display = 'none';
+            $('s1-talk-orb').style.transform = `scale(${spring(t, 280, 20)})`;
+            const rp = clamp(t / 0.8);
+            ring.style.display = 'block';
+            ring.style.transform = `translate(-88px, 0) scale(${lerp(0.2, 1.35, easeOutExpo(rp))})`;
+            ring.style.opacity = String(1 - easeOutCubic(rp));
+            $('s1-talk-text').style.clipPath = `inset(0 ${(1 - easeOutExpo(clamp((t - 0.18) / 0.45))) * 100}% 0 0)`;
+            $('s1-talk-email').style.opacity = String(easeOutCubic(clamp((t - 0.85) / 0.35)));
+          } else {
+            talkWrap.style.display = 'none'; ring.style.display = 'none'; emailWrap.style.display = 'flex';
+            const dt = t - 1.5, enterS = spring(dt, 240, 22), zoomP = easeInOutCubic(clamp((t - 2.3) / 1.5));
+            emailWrap.style.transform = `translate(${lerp(0, -340, zoomP)}px, ${lerp(0, -18, zoomP)}px) scale(${lerp(1.0, 1.72, zoomP) * lerp(1.22, 1.0, enterS)})`;
+            $('s1-email-orb').style.transform = `scale(${spring(dt - 0.05, 300, 19)})`;
+          }
+        }
+
+        if (showScene('scene2', t >= 4.0 && t < 6.75, lerp(1.0, 1.04, (t - 4.0) / 2.75))) {
+          const dt = t - 4.0;
+          $('s2-caption').style.opacity = String(easeOutCubic(clamp(dt / 0.35)));
+          const fromY = Number(CFG.s2FromYear) || 2026, toY = Number(CFG.s2ToYear) || 2014;
+          const from2 = fromY % 100, to2 = toY % 100;
+          $('s2-prefix').textContent = String(Math.floor(toY / 100));
+          const p = easeOutExpo(clamp((dt - 0.3) / 1.65));
+          const val = lerp(from2, to2, p);
+          const tensRoll = clamp(20 - val, 0, 1);
+          const tensTop = Math.floor(val / 10);
+          const tensFrac = val < 20 && val > 19 ? (1 - tensRoll) : 0;
+          const onesFloor = Math.floor(val), onesFrac = val - onesFloor, onesCur = ((onesFloor % 10) + 10) % 10, onesNext = (onesCur + 1) % 10;
+          if (val < 20 && val > 19) {
+            odo2A.textContent = '1'; odo2A.style.transform = `translate3d(0, ${-tensFrac * 260}px, 0)`;
+            odo2B.textContent = '2'; odo2B.style.transform = `translate3d(0, ${(1 - tensFrac) * 260}px, 0)`;
+            odo2B.style.display = 'block';
+          } else {
+            odo2A.textContent = String(tensTop); odo2A.style.transform = 'translate3d(0, 0px, 0)';
+            odo2B.style.display = 'none';
+          }
+          odo3A.textContent = String(onesCur); odo3A.style.transform = `translate3d(0, ${-onesFrac * 260}px, 0)`;
+          odo3B.textContent = String(onesNext); odo3B.style.transform = `translate3d(0, ${(1 - onesFrac) * 260}px, 0)`;
+          const orbP = spring(dt - 1.75, 300, 20);
+          $('s2-orb').style.transform = `scale(${orbP})`; $('s2-orb').style.opacity = String(clamp(orbP * 2));
+        }
+
+        if (showScene('scene3', t >= 6.75 && t < 10.0, lerp(1.0, 1.04, (t - 6.75) / 3.25))) {
+          const dt = t - 6.75;
+          $('s3-card').style.transform = `scale(${lerp(0.92, 1.0, spring(dt, 240, 23))})`;
+          $('s3-card').style.opacity = String(easeOutCubic(clamp(dt / 0.25)));
+          s3Dots.forEach((c, i) => {
+            const y = 60 + Math.sin(i * 0.68 - dt * 4.2) * 32, isDark = ((i + Math.floor(dt * 3)) % 4) !== 0;
+            c.setAttribute('cy', y.toFixed(1));
+            c.setAttribute('r', (17 * easeOutExpo(clamp((dt - i * 0.025) / 0.2))).toFixed(2));
+            c.setAttribute('fill', isDark ? '#141414' : '#F4F2ED');
+            c.setAttribute('stroke', isDark ? 'none' : '#D4D0C8'); c.setAttribute('stroke-width', '2');
+          });
+          const pct = Math.round(lerp(20, 99, easeOutExpo(clamp((dt - 0.15) / 1.4))));
+          $('s3-progress-fill').style.width = `${pct}%`; $('s3-pct').textContent = `${pct}%`;
+          $('s3-p1').textContent = dt > 0.7 ? 'Done' : 'Pending'; $('s3-p1').className = dt > 0.7 ? 's3-pill done' : 's3-pill';
+          $('s3-p2').textContent = dt > 1.15 ? 'Done' : 'Pending'; $('s3-p2').className = dt > 1.15 ? 's3-pill done' : 's3-pill';
+          $('s3-spin').style.transform = `rotate(${dt * 420}deg)`;
+          $('s3-caption').style.opacity = String(easeOutCubic(clamp((dt - 0.65) / 0.35)));
+        }
+
+        if (showScene('scene4', t >= 10.0 && t < 15.0, lerp(1.0, 1.04, (t - 10.0) / 5.0))) {
+          const dt = t - 10.0, txt = $('s4-center-text');
+          if (dt < 2.0) { txt.textContent = CFG.s4Line1; $('s4-center-box').style.opacity = String(easeOutCubic(clamp((dt - 0.25) / 0.3))); }
+          else if (dt < 3.5) { txt.innerHTML = `<span class="accent" style="font-weight:800;">${CFG.s4Line2Accent}</span> ${CFG.s4Line2Rest}`; }
+          else { txt.innerHTML = `${CFG.s4Line3Prefix} <span class="accent" style="font-weight:800;">${CFG.s4Line3Accent}</span>`; }
+          s4Dots.forEach((d) => {
+            const unfold = easeOutExpo(clamp((dt - d.dist * 0.55) / 0.35));
+            let fill = '#111111', stroke = 'none', sw = 0, r = 14.5 * unfold;
+            if (dt >= 2.0 && !d.opener && clamp((dt - 2.0 - d.c * 0.028) / 0.22) > 0.4) { fill = 'none'; stroke = '#8E8A82'; sw = 2; }
+            if (dt >= 3.5 && !d.opener) {
+              const rw = clamp((dt - 3.5 - d.c * 0.032) / 0.18);
+              if (rw > 0.35) { fill = 'var(--accent)'; stroke = 'none'; sw = 0; r = 14.5 * lerp(0.85, 1.0, rw); }
+            }
+            d.el.setAttribute('r', Math.max(0, r).toFixed(2)); d.el.setAttribute('fill', fill);
+            d.el.setAttribute('stroke', stroke); d.el.setAttribute('stroke-width', sw);
+          });
+        }
+
+        if (showScene('scene5', t >= 15.0 && t < 18.0, lerp(1.0, 1.04, (t - 15.0) / 3.0))) {
+          const dt = t - 15.0, scrollIdx = easeInOutCubic(clamp(dt / 2.2)) * (s5Prices.length - 1);
+          s5Els.forEach((el, i) => {
+            const dy = (i - scrollIdx) * 175, dist = Math.abs(i - scrollIdx);
+            const isLast = (i === s5Prices.length - 1) && scrollIdx > (s5Prices.length - 1.5);
+            el.style.transform = `translateY(${dy.toFixed(1)}px)`;
+            el.style.opacity = String(clamp(1 - dist * 0.42, 0.08, 1));
+            el.style.color = isLast ? 'var(--accent)' : (dist < 0.45 ? '#111111' : '#C8C4BA');
+          });
+          $('s5-left-text').innerHTML = dt < 2.1 ? CFG.s5Left1 : `<strong style="color:#111;">${CFG.s5Left2}</strong>`;
+          const ringEl = $('s5-ring');
+          if (dt > 2.2) {
+            const rp = clamp((dt - 2.2) / 0.6);
+            ringEl.style.display = 'block'; ringEl.style.left = '995px'; ringEl.style.top = '450px';
+            ringEl.style.transform = `scale(${lerp(0.6, 1.45, easeOutExpo(rp))})`; ringEl.style.opacity = String(1 - rp * 0.8);
+          } else ringEl.style.display = 'none';
+        }
+
+        if (showScene('scene6', t >= 18.0 && t < 24.5, lerp(1.0, 1.04, (t - 18.0) / 6.5))) {
+          const dt = t - 18.0, isErr = dt >= 3.8;
+          $('s6-caption').innerHTML = isErr
+            ? `<span class="muted">[</span>&nbsp;&nbsp;${CFG.s6Caption2} <span class="accent" style="font-weight:600;">${CFG.s6Caption2Accent}</span>&nbsp;&nbsp;<span class="muted">]</span>`
+            : `<span class="muted">[</span>&nbsp;&nbsp;${CFG.s6Caption1}&nbsp;&nbsp;<span class="muted">]</span>`;
+          $('s6-caption').style.opacity = String(easeOutCubic(clamp(dt / 0.35)));
+          const termX = lerp(-430, -490, easeInOutCubic(clamp((dt - 1.6) / 0.6)));
+          $('s6-term').style.left = `${960 + termX - 340}px`; $('s6-term').style.top = '345px';
+          $('s6-term').style.transform = `scale(${lerp(0.92, 1.0, spring(dt, 230, 22))})`; $('s6-term').style.opacity = String(clamp(dt / 0.25));
+          const cmd = CFG.s6Cmd || '';
+          $('s6-cmd').textContent = cmd.slice(0, Math.floor(clamp((dt - 0.3) / 1.2) * cmd.length));
+          $('s6-cursor').style.display = dt < 1.8 ? 'inline-block' : 'none';
+          $('s6-line2').style.display = (dt >= 1.85 && !isErr) ? 'block' : 'none';
+          $('s6-err').style.display = isErr ? 'block' : 'none';
+          $('s6-prompt2').style.display = dt >= 4.2 ? 'block' : 'none';
+          const toolP = spring(dt - 1.7, 230, 22);
+          $('s6-tool').style.display = dt >= 1.7 ? 'block' : 'none';
+          $('s6-tool').style.left = '1165px'; $('s6-tool').style.top = '370px';
+          $('s6-tool').style.opacity = String(clamp(toolP)); $('s6-tool').style.transform = `scale(${lerp(0.9, 1.0, toolP)})`;
+          $('s6-conn').style.display = dt >= 2.2 ? 'block' : 'none'; $('s6-conn').style.left = '820px'; $('s6-conn').style.top = '490px';
+          $('s6-packet').setAttribute('cx', lerp(20, 160, easeOutCubic(clamp((dt - 2.3) / 1.2))));
+          $('s6-packet').style.display = isErr ? 'none' : 'block';
+          if (isErr) {
+            $('s6-x-badge').style.display = 'block';
+            $('s6-x-badge').setAttribute('transform', `translate(160,60) scale(${spring(dt - 3.8, 320, 18)})`);
+            const rp = clamp((dt - 3.8) / 1.2);
+            $('s6-x-ring').style.display = 'block'; $('s6-x-ring').setAttribute('r', lerp(24, 68, easeOutExpo(rp))); $('s6-x-ring').setAttribute('opacity', String(1 - rp));
+          } else { $('s6-x-badge').style.display = 'none'; $('s6-x-ring').style.display = 'none'; }
+        }
+
+        if (showScene('scene7', t >= 24.5 && t < 28.0, 1.0)) {
+          const dt = t - 24.5, pullP = easeInOutCubic(clamp((dt - 1.3) / 0.8));
+          $('s7-text').style.fontSize = `${lerp(310, 74, pullP)}px`;
+          const ds = lerp(52, 16, pullP);
+          $('s7-dot').style.width = `${ds}px`; $('s7-dot').style.height = `${ds}px`;
+          $('s7-now').style.opacity = String(easeOutExpo(clamp((dt - 1.55) / 0.35))); $('s7-now').style.display = dt > 1.5 ? 'inline' : 'none';
+          $('s7-can').style.opacity = String(easeOutExpo(clamp((dt - 2.1) / 0.35))); $('s7-can').style.display = dt > 2.05 ? 'inline' : 'none';
+          if (dt > 3.0) {
+            const colP = easeInExpo((dt - 3.0) / 0.5);
+            $('s7-well').style.opacity = String(1 - colP); $('s7-now').style.opacity = String(1 - colP); $('s7-can').style.opacity = String(1 - colP);
+            $('s7-dot').style.transform = `scale(${lerp(1, 3.2, colP)})`;
+          } else { $('s7-well').style.opacity = '1'; $('s7-dot').style.transform = `scale(${spring(dt - 0.45, 280, 18)})`; }
+        }
+
+        if (showScene('scene8', t >= 28.0 && t < 30.8, lerp(1.0, 1.04, (t - 28.0) / 2.8))) {
+          const dt = t - 28.0, burstP = easeOutExpo(clamp(dt / 0.9));
+          s8Particles.forEach((p) => {
+            const r = lerp(20, p.rad, burstP);
+            p.el.setAttribute('cx', (280 + Math.cos(p.angle) * r).toFixed(1));
+            p.el.setAttribute('cy', (280 + Math.sin(p.angle) * r).toFixed(1));
+            p.el.setAttribute('opacity', String(1 - clamp((dt - 0.3) / 0.7)));
+          });
+          s8Ring.setAttribute('r', lerp(40, 230, burstP)); s8Ring.setAttribute('opacity', String(1 - clamp(dt / 0.9)));
+          $('s8-icon').style.transform = `scale(${spring(dt, 260, 20)})`;
+          const wmP = easeOutExpo(clamp((dt - 0.55) / 0.55));
+          $('s8-wordmark').style.marginLeft = '32px';
+          $('s8-wordmark').style.clipPath = `inset(0 ${(1 - wmP) * 100}% 0 0)`;
+          $('s8-wordmark').style.transform = `translate3d(${lerp(-24, 0, wmP)}px, 0, 0)`;
+          $('s8-wordmark').style.opacity = String(clamp(wmP * 1.6));
+          const tagP = easeOutExpo(clamp((dt - 1.1) / 0.45));
+          $('s8-tagline').style.opacity = String(tagP); $('s8-tagline').style.transform = `translateY(${lerp(18, 0, tagP)}px)`;
+        }
+
+        if (showScene('scene9', t >= 30.8 && t < 34.8, lerp(1.0, 1.04, (t - 30.8) / 4.0))) {
+          const dt = t - 30.8;
+          $('s9-title').style.opacity = String(easeOutCubic(clamp(dt / 0.35)));
+          $('s9-center').style.transform = `scale(${spring(dt, 250, 22)})`;
+          ['s9-n1', 's9-n2', 's9-n3', 's9-n4'].forEach((id, i) => {
+            const ndt = dt - 0.25 - i * 0.14;
+            $(id).style.transform = `scale(${spring(ndt, 260, 21)})`; $(id).style.opacity = String(clamp(ndt * 4));
+            const wire = $(['s9-w1', 's9-w2', 's9-w3', 's9-w4'][i]), len = wire.getTotalLength();
+            const wp = easeOutExpo(clamp((dt - 0.2 - i * 0.12) / 0.5));
+            wire.style.strokeDasharray = `${len}`; wire.style.strokeDashoffset = `${len * (1 - wp)}`;
+            const pulse = $(['s9-p1', 's9-p2', 's9-p3', 's9-p4'][i]);
+            if (wp > 0.8) { const pt = wire.getPointAtLength(len * ((dt * 0.9 + i * 0.25) % 1)); pulse.setAttribute('cx', pt.x); pulse.setAttribute('cy', pt.y); pulse.setAttribute('opacity', '1'); }
+            else pulse.setAttribute('opacity', '0');
+          });
+          const bp = $('s9-bottom-pill'), bdt = dt - 1.5;
+          bp.style.opacity = String(clamp(bdt * 3)); bp.style.transform = `scale(${spring(bdt, 260, 22)})`;
+          const maxT = Number(CFG.s9ToolsCount) || 126;
+          const cnt = Math.round(lerp(Math.round(maxT * 0.45), maxT, easeOutExpo(clamp((dt - 1.7) / 1.1))));
+          bp.textContent = `${cnt} ${CFG.s9ToolsSuffix}`;
+        }
+
+        if (showScene('scene10', t >= 34.8 && t < 38.8, lerp(1.0, 1.04, (t - 34.8) / 4.0))) {
+          const dt = t - 34.8;
+          $('s10-term').style.transform = `scale(${spring(dt, 240, 22)})`; $('s10-term').style.opacity = String(clamp(dt * 4));
+          const q = CFG.s10Cmd || '';
+          $('s10-cmd').textContent = q.slice(0, Math.floor(clamp((dt - 0.3) / 0.85) * q.length));
+          $('s10-cur').style.display = dt < 1.3 ? 'inline-block' : 'none';
+          $('s10-l1').style.display = dt >= 1.35 ? 'block' : 'none';
+          $('s10-l2').style.display = dt >= 2.0 ? 'block' : 'none';
+          $('s10-l3').style.display = dt >= 2.65 ? 'block' : 'none';
+          $('s10-l4').style.display = dt >= 3.25 ? 'block' : 'none';
+          $('s10-top-pill').style.display = (dt >= 1.35 && dt < 2.05) ? 'block' : 'none';
+          $('s10-hot-pill').style.display = dt >= 2.05 ? 'block' : 'none';
+          $('s10-wf-pill').style.transform = `scale(${spring(dt - 2.7, 280, 20)})`; $('s10-wf-pill').style.opacity = String(clamp((dt - 2.7) * 4));
+          s10Dots.forEach((d) => {
+            const unfold = easeOutExpo(clamp((dt - ((d.r + (9 - d.c)) / 18) * 0.4) / 0.35));
+            let fill = '#161616', ringOp = 0;
+            if (dt >= 1.4 && d.hot) fill = 'var(--accent)'; else if (dt >= 1.4) fill = '#D8D4CA';
+            if (dt >= 2.1 && d.hot) ringOp = clamp((dt - 2.1) * 3) * 0.45;
+            if (dt >= 2.8 && d.hot) fill = '#E2DDD3';
+            d.dot.setAttribute('r', (14 * unfold).toFixed(2)); d.dot.setAttribute('fill', fill);
+            d.ring.setAttribute('opacity', String(dt >= 2.8 ? 0 : ringOp));
+          });
+        }
+
+        if (showScene('scene11', t >= 38.8 && t < 42.5, lerp(1.0, 1.04, (t - 38.8) / 3.7))) {
+          const dt = t - 38.8;
+          $('s11-h1').style.opacity = String(easeOutCubic(clamp(dt / 0.35)));
+          const h2p = easeOutExpo(clamp((dt - 0.4) / 0.4));
+          $('s11-h2').style.opacity = String(h2p); $('s11-h2').style.transform = `translateY(${lerp(24, 0, h2p)}px)`;
+          $('s11-c1').style.transform = `scale(${spring(dt - 0.85, 250, 21)})`; $('s11-c1').style.opacity = String(clamp((dt - 0.85) * 4));
+          $('s11-c2').style.transform = `scale(${spring(dt - 1.0, 250, 21)})`; $('s11-c2').style.opacity = String(clamp((dt - 1.0) * 4));
+          const targetVal = Number(CFG.s11Card1Value) || 250000;
+          $('s11-count').textContent = Math.round(lerp(0, targetVal, easeOutExpo(clamp((dt - 1.15) / 1.7)))).toLocaleString('en-US');
+          const rawVal = String(CFG.s11Card1Value ?? '250000').trim();
+          const numVal = Number(rawVal.replace(/,/g, ''));
+          if (!Number.isNaN(numVal) && numVal > 0 && /^\d[\d,]*$/.test(rawVal)) {
+            $('s11-count').textContent = Math.round(lerp(0, numVal, easeOutExpo(clamp((dt - 1.15) / 1.7)))).toLocaleString('en-US');
+          } else {
+            $('s11-count').textContent = rawVal;
+            $('s11-count').style.opacity = String(easeOutExpo(clamp((dt - 1.15) / 0.45)));
+          }
+          $('s11-sub').style.opacity = String(easeOutCubic(clamp((dt - 2.1) / 0.4)));
+        }
+
+        if (showScene('scene12', t >= 42.5, lerp(1.0, 1.03, (t - 42.5) / 2.5))) {
+          const dt = t - 42.5;
+          $('s12-logo').style.transform = `scale(${spring(dt, 250, 21)})`; $('s12-logo').style.opacity = String(clamp(dt * 4));
+          const clickDown = clamp((dt - 1.3) / 0.12) * (1 - clamp((dt - 1.48) / 0.16));
+          $('s12-btn').style.transform = `scale(${(spring(dt - 0.35, 260, 21) * (1 - clickDown * 0.055)).toFixed(4)})`;
+          $('s12-btn').style.opacity = String(clamp((dt - 0.35) * 4));
+          $('s12-sub').style.opacity = String(easeOutCubic(clamp((dt - 1.45) / 0.4)));
+          const curP = easeOutExpo(clamp((dt - 0.65) / 0.65));
+          $('s12-cursor').style.left = `${lerp(1240, 1075, curP)}px`; $('s12-cursor').style.top = `${lerp(890, 650, curP)}px`;
+          $('s12-cursor').style.opacity = String(clamp((dt - 0.65) * 5)); $('s12-cursor').style.transform = `scale(${1 - clickDown * 0.14})`;
+        }
+      };
+
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'config') window.setConfig(e.data.config);
+        if (e.data.type === 'seek') window.seek(Number(e.data.t) || 0);
+      });
+
+      window.setConfig(CFG);
+    })();
+  </script>
+</body>
+
+</html>

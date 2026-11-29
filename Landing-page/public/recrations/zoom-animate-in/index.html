@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/client-render-shim.js" data-slug="zoom-animate-in"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zoom Animate In — Editable 16:9 Kinetic Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,700;1,700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,700;0,800;1,800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0D0D0F; color: #F4F4F6;
+    font-family: 'Google Sans', 'Plus Jakarta Sans', system-ui, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    height: 58px; border-bottom: 1px solid #24242A; background: #141418;
+    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .title { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+  .controls-top { display: flex; gap: 10px; align-items: center; }
+  select, button, input[type="text"] {
+    background: #1D1D24; color: #F4F4F6; border: 1px solid #2E2E38;
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; font-family: inherit;
+  }
+  button { cursor: pointer; }
+  button.primary { background: #00F000; color: #000000; border-color: #00F000; font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  main { flex: 1; display: grid; grid-template-columns: 390px 1fr; overflow: hidden; }
+  aside {
+    border-right: 1px solid #24242A; background: #141418; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+  }
+  .card {
+    background: #0D0D0F; border: 1px solid #2A2A34; border-radius: 10px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .lbl { font-size: 11px; color: #9898A6; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; display: flex; justify-content: space-between; align-items: center; }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; }
+  .row input[type="text"] { flex: 1; }
+  input[type="color"] { width: 34px; height: 32px; border: none; background: none; cursor: pointer; flex-shrink: 0; }
+  .zoom-row { display: flex; gap: 6px; align-items: center; }
+  .zoom-row input { flex: 1; }
+  .del-btn { padding: 4px 8px; font-size: 14px; color: #9898A6; background: transparent; border: none; }
+  .del-btn:hover { color: #FF5F56; }
+  .bg-options { display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid #24242A; }
+  .bg-options.open { display: flex; }
+
+  section.stage-pane { display: flex; flex-direction: column; align-items: center; padding: 20px 28px; gap: 14px; overflow-y: auto; }
+  .canvas-frame {
+    width: 100%; max-width: 960px; max-height: 540px;
+    display: flex; align-items: center; justify-content: center;
+    background: #1A1A20; border-radius: 12px; border: 1px solid #2A2A32; padding: 14px;
+  }
+  .stage-wrap {
+    position: relative; overflow: hidden; background: #F4F4F4;
+    max-width: 100%; max-height: 510px; aspect-ratio: 16 / 9;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+  }
+  #bg-img, #bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  #bg-dim-layer { position: absolute; inset: 0; background: #000000; opacity: 0; display: none; }
+  canvas#gl-canvas { position: relative; z-index: 2; display: block; width: 100%; height: 100%; }
+
+  .transport {
+    width: 100%; max-width: 960px; background: #141418; border: 1px solid #24242A;
+    border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .transport input[type="range"] { flex: 1; accent-color: #00F000; }
+  .timecode { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A1A1AA; min-width: 135px; text-align: right; }
+  .export-box {
+    width: 100%; max-width: 960px; background: #141418; border: 1px solid #24242A;
+    border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .log-line { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9898A6; }
+  video.out-vid { width: 100%; border-radius: 8px; background: #000; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">Zoom Animate In — Editable 16:9 Studio</div>
+  <div class="controls-top">
+    <select id="aspect">
+      <option value="1920x1080">1920 × 1080 (16:9)</option>
+      <option value="1080x1920">1080 × 1920 (9:16)</option>
+      <option value="720x720">720 × 720 (1:1)</option>
+    </select>
+    <select id="fps">
+      <option value="30">30 FPS</option>
+      <option value="60">60 FPS</option>
+    </select>
+    <button id="btn-export" class="primary">Export MP4</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <div class="card">
+      <div class="lbl"><span>1. Intro Word</span><span>0.00s</span></div>
+      <input id="think-word" type="text" value="Think" />
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>2. Layered Cascade Word + Color</span><span>0.56s</span></div>
+      <div class="row">
+        <input id="fast-color" type="color" value="#00F000" />
+        <input id="fast-word" type="text" value="FAST" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>3. Typewriter Word</span><span>1.96s</span></div>
+      <input id="type-word" type="text" value="Can't" />
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>4. Zoom Words (Add N Words)</span><button id="btn-add-zoom" style="padding:3px 8px;font-size:11px;">+ Add Word</button></div>
+      <div id="zoom-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>5. Reveal Word</span><span>3.58s</span></div>
+      <input id="reveal-word" type="text" value="iPhone?" />
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>6. Black End Card</span><span>4.28s</span></div>
+      <input id="end-text" type="text" value="(it happens)" />
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>Colors &amp; Background (Image / Video)</span></div>
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:6px;"><input id="ink-color" type="color" value="#000000" /><span style="font-size:12px;color:#9898A6;">Text</span></div>
+        <div id="bg-color-wrap" style="display:flex;align-items:center;gap:6px;"><input id="bg-color" type="color" value="#F4F4F4" /><span style="font-size:12px;color:#9898A6;">BG</span></div>
+      </div>
+      <div class="row">
+        <span>Use Image / Video BG?</span>
+        <select id="bg-toggle">
+          <option value="no">No (Solid Color)</option>
+          <option value="yes">Yes (Image or Video)</option>
+        </select>
+      </div>
+      <div class="bg-options" id="bg-options">
+        <div class="row"><span>Upload File</span><input id="bg-file" type="file" accept="image/*,video/*" style="font-size:11px;max-width:195px;" /></div>
+        <div class="row"><span>Or Media URL</span><input id="bg-url" type="text" placeholder="https://... or /uploads/..." style="max-width:195px;" /></div>
+        <div class="row"><span>BG Dim (<span id="dim-val">35%</span>)</span><input id="bg-dim" type="range" min="0" max="0.85" step="0.05" value="0.35" style="width:150px;" /></div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="stage-pane">
+    <div class="canvas-frame">
+      <div class="stage-wrap" id="stage-wrap">
+        <img id="bg-img" alt="" />
+        <video id="bg-video" muted loop playsinline preload="auto"></video>
+        <div id="bg-dim-layer"></div>
+        <canvas id="gl-canvas" width="1920" height="1080"></canvas>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="btn-play" style="min-width:68px;">Play</button>
+      <button id="btn-prev-f">-1f</button>
+      <button id="btn-next-f">+1f</button>
+      <input id="scrubber" type="range" min="0" max="4.767" step="0.0166" value="0" />
+      <div class="timecode" id="timecode">0.000s · f0</div>
+    </div>
+    <div class="export-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:600;">Deterministic Export</span>
+        <a id="dl-link" href="#" style="display:none;color:#00F000;font-size:13px;font-weight:600;">Download MP4</a>
+      </div>
+      <div id="export-log" class="log-line">Ready. Edit words, add zoom words, or set an image/video background.</div>
+      <video id="out-video" class="out-vid" controls style="display:none;"></video>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script type="module">
+  import { ZoomAnimateEngine, DEFAULT_CONFIG } from './src/engine.js';
+
+  const stageWrap = document.getElementById('stage-wrap');
+  const bgImg = document.getElementById('bg-img');
+  const bgVideo = document.getElementById('bg-video');
+  const bgDimLayer = document.getElementById('bg-dim-layer');
+  const engine = new ZoomAnimateEngine(document.getElementById('gl-canvas'), window.gsap);
+  window.engine = engine;
+  let config = { ...DEFAULT_CONFIG, zoomWords: [...DEFAULT_CONFIG.zoomWords] };
+  let bgType = 'none', bgUrl = '', playing = false, lastRaf = 0;
+
+  const zoomListEl = document.getElementById('zoom-list');
+  const aspectEl = document.getElementById('aspect');
+  const fpsEl = document.getElementById('fps');
+  const scrubber = document.getElementById('scrubber');
+  const timecode = document.getElementById('timecode');
+  const bgToggle = document.getElementById('bg-toggle');
+  const bgOptions = document.getElementById('bg-options');
+  const bgDimEl = document.getElementById('bg-dim');
+
+  function renderZoomWords() {
+    zoomListEl.innerHTML = '';
+    config.zoomWords.forEach((word, idx) => {
+      const row = document.createElement('div'); row.className = 'zoom-row';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.value = word;
+      inp.oninput = () => { config.zoomWords[idx] = inp.value; scheduleCompile(); };
+      const del = document.createElement('button'); del.className = 'del-btn'; del.textContent = '×';
+      del.onclick = () => { if (config.zoomWords.length <= 1) return; config.zoomWords.splice(idx, 1); renderZoomWords(); recompile(); };
+      row.append(inp, del); zoomListEl.appendChild(row);
+    });
+  }
+
+  document.getElementById('btn-add-zoom').onclick = () => {
+    config.zoomWords.push('next'); renderZoomWords(); recompile();
+  };
+
+  function applyBgPreview() {
+    const useBg = bgToggle.value === 'yes' && bgUrl;
+    bgOptions.classList.toggle('open', bgToggle.value === 'yes');
+    document.getElementById('bg-color-wrap').style.display = bgToggle.value === 'yes' ? 'none' : 'flex';
+    bgImg.style.display = 'none'; bgVideo.style.display = 'none'; bgDimLayer.style.display = 'none';
+    stageWrap.style.background = useBg ? '#000000' : (config.bgColor || '#F4F4F4');
+
+    if (useBg) {
+      if (bgType === 'video') {
+        if (bgVideo.src !== location.origin + bgUrl && bgVideo.src !== bgUrl) bgVideo.src = bgUrl;
+        bgVideo.style.display = 'block';
+      } else {
+        bgImg.src = bgUrl; bgImg.style.display = 'block';
+      }
+      bgDimLayer.style.display = 'block'; bgDimLayer.style.opacity = bgDimEl.value;
+    }
+    engine.setTransparent(Boolean(useBg));
+  }
+
+  function getDims() {
+    const [w, h] = aspectEl.value.split('x').map(Number);
+    return { w, h };
+  }
+
+  function updateUI(t) {
+    scrubber.max = engine.getDuration(); scrubber.value = t;
+    timecode.textContent = `${t.toFixed(3)}s · f${Math.round(t * Number(fpsEl.value))}`;
+  }
+
+  async function recompile() {
+    const { w, h } = getDims();
+    stageWrap.style.aspectRatio = `${w} / ${h}`;
+    const useBg = bgToggle.value === 'yes' && bgUrl;
+    await engine.compile(config, w, h, { transparent: Boolean(useBg) });
+    updateUI(engine.currentTime);
+    applyBgPreview();
+  }
+
+  let deb = null;
+  function scheduleCompile() { clearTimeout(deb); deb = setTimeout(recompile, 100); }
+
+  document.getElementById('think-word').oninput = (e) => { config.thinkWord = e.target.value; scheduleCompile(); };
+  document.getElementById('fast-word').oninput = (e) => { config.fastWord = e.target.value; scheduleCompile(); };
+  document.getElementById('fast-color').oninput = (e) => { config.fastColor = e.target.value; scheduleCompile(); };
+  document.getElementById('type-word').oninput = (e) => { config.typeWord = e.target.value; scheduleCompile(); };
+  document.getElementById('reveal-word').oninput = (e) => { config.revealWord = e.target.value; scheduleCompile(); };
+  document.getElementById('end-text').oninput = (e) => { config.endText = e.target.value; scheduleCompile(); };
+  document.getElementById('bg-color').oninput = (e) => { config.bgColor = e.target.value; scheduleCompile(); };
+  document.getElementById('ink-color').oninput = (e) => { config.inkColor = e.target.value; scheduleCompile(); };
+  aspectEl.onchange = recompile;
+  bgToggle.onchange = () => { applyBgPreview(); recompile(); };
+  bgDimEl.oninput = () => { document.getElementById('dim-val').textContent = `${Math.round(Number(bgDimEl.value) * 100)}%`; applyBgPreview(); };
+
+  document.getElementById('bg-url').onchange = (e) => {
+    const val = e.target.value.trim(); if (!val) return;
+    bgUrl = val; bgType = /\.(mp4|webm|mov)(\?|$)/i.test(val) ? 'video' : 'image';
+    applyBgPreview(); recompile();
+  };
+
+  document.getElementById('bg-file').onchange = async (e) => {
+    const file = e.target.files?.[0]; if (!file) return;
+    bgType = file.type.startsWith('video/') ? 'video' : 'image';
+    const res = await fetch('/api/upload-bg', { method: 'POST', headers: { 'x-filename': encodeURIComponent(file.name) }, body: await file.arrayBuffer() });
+    const data = await res.json();
+    bgUrl = data.url; document.getElementById('bg-url').value = bgUrl;
+    applyBgPreview(); recompile();
+  };
+
+  document.getElementById('btn-play').onclick = () => {
+    playing = !playing; document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+    if (bgType === 'video' && bgToggle.value === 'yes') {
+      if (playing) { bgVideo.currentTime = engine.currentTime % (bgVideo.duration || 1); bgVideo.play().catch(()=>{}); }
+      else bgVideo.pause();
+    }
+    if (playing) { lastRaf = performance.now(); requestAnimationFrame(tick); }
+  };
+
+  function tick(now) {
+    if (!playing) return;
+    const dt = Math.min(0.05, (now - lastRaf) / 1000); lastRaf = now;
+    let next = engine.currentTime + dt;
+    if (next >= engine.getDuration()) { next = 0; if (bgType === 'video' && bgToggle.value === 'yes') bgVideo.currentTime = 0; }
+    engine.seek(next); updateUI(next); requestAnimationFrame(tick);
+  }
+
+  function stepBy(d) {
+    playing = false; document.getElementById('btn-play').textContent = 'Play'; bgVideo.pause();
+    const next = Math.max(0, Math.min(engine.getDuration(), engine.currentTime + d));
+    engine.seek(next); if (bgType === 'video' && bgVideo.duration) bgVideo.currentTime = next % bgVideo.duration;
+    updateUI(next);
+  }
+  document.getElementById('btn-prev-f').onclick = () => stepBy(-1 / Number(fpsEl.value));
+  document.getElementById('btn-next-f').onclick = () => stepBy(1 / Number(fpsEl.value));
+  scrubber.oninput = () => {
+    playing = false; document.getElementById('btn-play').textContent = 'Play'; bgVideo.pause();
+    const t = Number(scrubber.value); engine.seek(t);
+    if (bgType === 'video' && bgVideo.duration) bgVideo.currentTime = t % bgVideo.duration;
+    updateUI(t);
+  };
+
+  document.getElementById('btn-export').onclick = async () => {
+    const { w, h } = getDims();
+    const useBg = bgToggle.value === 'yes' && bgUrl;
+    await fetch('/api/export', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        config, width: w, height: h, fps: Number(fpsEl.value),
+        bgType: useBg ? bgType : 'none', bgUrl: useBg ? bgUrl : '', bgDimOpacity: Number(bgDimEl.value),
+      }),
+    });
+  };
+
+  const ev = new EventSource('/api/events');
+  ev.addEventListener('status', (e) => { document.getElementById('btn-export').disabled = JSON.parse(e.data).busy; });
+  ev.addEventListener('log', (e) => { document.getElementById('export-log').textContent = JSON.parse(e.data).line; });
+  ev.addEventListener('done', (e) => {
+    const { videoUrl, downloadUrl, filename } = JSON.parse(e.data);
+    const v = document.getElementById('out-video'); v.src = videoUrl; v.style.display = 'block';
+    const dl = document.getElementById('dl-link'); dl.href = downloadUrl; dl.download = filename; dl.style.display = 'inline';
+    document.getElementById('export-log').textContent = `Exported ${filename}`;
+  });
+
+  renderZoomWords();
+  recompile();
+</script>
+</body>
+</html>

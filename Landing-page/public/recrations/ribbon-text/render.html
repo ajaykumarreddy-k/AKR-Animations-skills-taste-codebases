@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Ribbon Text Render Surface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #FFFFFF; overflow: hidden; width: 100vw; height: 100vh; }
+  .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #FFFFFF; }
+  #bg-img, #bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  #bg-dim { position: absolute; inset: 0; background: #000000; opacity: 0; display: none; }
+  #gl-canvas { position: relative; z-index: 2; display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <img id="bg-img" alt="" />
+  <video id="bg-video" muted playsinline preload="auto"></video>
+  <div id="bg-dim"></div>
+  <canvas id="gl-canvas"></canvas>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script type="module">
+  import { RibbonTextEngine } from './src/engine.js';
+  const engine = new RibbonTextEngine(document.getElementById('gl-canvas'), window.gsap);
+  const bgImg = document.getElementById('bg-img');
+  const bgVideo = document.getElementById('bg-video');
+  const bgDim = document.getElementById('bg-dim');
+  let activeBgType = 'none';
+
+  window.setupComposition = async ({ ribbons, closingText, width, height, bgType, bgUrl, bgDimOpacity, bgColor }) => {
+    activeBgType = bgType || 'none';
+    bgImg.style.display = 'none';
+    bgVideo.style.display = 'none';
+    bgDim.style.display = 'none';
+    document.querySelector('.stage').style.background = activeBgType === 'none' ? (bgColor || '#FFFFFF') : '#000000';
+
+    if (activeBgType === 'image' && bgUrl) {
+      bgImg.src = bgUrl;
+      await new Promise((res) => { bgImg.onload = res; bgImg.onerror = res; });
+      bgImg.style.display = 'block';
+    } else if (activeBgType === 'video' && bgUrl) {
+      bgVideo.src = bgUrl;
+      await new Promise((res) => {
+        if (bgVideo.readyState >= 2) return res();
+        bgVideo.onloadeddata = res; bgVideo.onerror = res;
+      });
+      bgVideo.style.display = 'block';
+    }
+
+    if (activeBgType !== 'none') {
+      bgDim.style.display = 'block';
+      bgDim.style.opacity = String(bgDimOpacity ?? 0.35);
+    }
+
+    await engine.compile(ribbons, closingText, width, height, {
+      transparent: activeBgType !== 'none',
+      bgColor: bgColor || '#FFFFFF',
+    });
+    engine.seek(0);
+    return engine.getDuration();
+  };
+
+  window.seekFrameDeterministic = async (frame, fps) => {
+    const t = frame / fps;
+    if (activeBgType === 'video' && bgVideo.duration > 0) {
+      const target = t % bgVideo.duration;
+      if (Math.abs(bgVideo.currentTime - target) > 0.004) {
+        await new Promise((res) => {
+          bgVideo.addEventListener('seeked', res, { once: true });
+          bgVideo.currentTime = target;
+        });
+      }
+    }
+    engine.seek(t);
+  };
+
+  window.engine = engine;
+  window.engineReady = true;
+</script>
+</body>
+</html>

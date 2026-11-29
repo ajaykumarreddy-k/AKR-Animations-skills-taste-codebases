@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-11-29T19:27:46.616Z",
+  "projectName": "akr.motion",
+  "rootReadmeUrl": "/data/root-readme.md",
+  "recrations": [
+    {
+      "id": "3d-view-any-site",
+      "slug": "3d-view-any-site",
+      "folderName": "3d-view-any-site",
+      "title": "3D-View Any Site",
+      "description": "Turn any website URL into a cinematic 3D fly-through MP4 with custom closing taglines.",
+      "tags": [
+        "3D Fly-Through"
+      ],
+      "entryUrl": "/recrations/3d-view-any-site/ui/index.html",
+      "outputs": [
+        {
+          "name": "flythrough_1795879221187.mp4",
+          "url": "/recrations/3d-view-any-site/output/flythrough_1795879221187.mp4",
+          "type": "video",
+          "sizeBytes": 18990278
+        }
+      ],
+      "clientRenderSupported": false,
+      "readmeUrl": "/data/readmes/3d-view-any-site.md"
+    },
+    {
+      "id": "apple-in",
+      "slug": "apple-in",
+      "folderName": "apple in",
+      "title": "Apple In — Customizable Modular Motion Studio",
+      "description": "Fully customizable 53.25-second modular motion Studio (http://127.0.0.1:3467) with a dark Google Sans Studio UI, preserving the MacBook Air M3 preset as default while letting you customize every text phrase (word accent syntax), font/accent/panel/gutter colors, background image/video, soundtrack, and swap or remove any of the 16 product shots.",
+      "tags": [
+        "Client Render"
+      ],
+      "entryUrl": "/recrations/apple-in/index.html",
+      "outputs": [],
+      "clientRenderSupported": true,
+      "readmeUrl": "/data/readmes/apple-in.md"
+    },
+    {
+      "id": "lanch-test-1",
+      "slug": "lanch-test-1",
+      "folderName": "lanch-test-1",
+      "title": "Lanch Test 1 — URL-to-Showreel Studio",
+      "description": "Turn any website URL into an editable 45-second, 120 BPM Lumail-style kinetic typography & vector UI showreel (1920×1080, 60 FPS H.264 MP4) with synthesized Web Audio soundtrack and motion blur.",
+      "tags": [
+        "60 FPS",
+        "Web Audio",
+        "Client Render"
+      ],
+      "entryUrl": "/recrations/lanch-test-1/ui/index.html",
+      "outputs": [],
+      "clientRenderSupported": true,
+      "readmeUrl": "/data/readmes/lanch-test-1.md"
+    },
+    {
+      "id": "ribbon-text",
+      "slug": "ribbon-text",
+      "folderName": "ribbon-text",
+      "title": "Ribbon Text — N-Ribbon Kinetic Studio",
+      "description": "Editable N-ribbon curved kinetic typography studio built with WebGL2, GSAP 3.12, and Google Sans. Add any number of ribbons, customize each ribbon's color and text, edit the closing reveal, set a solid background color or upload an Image / Video background with a BG Dim overlay, and export 60 FPS MP4s with 3× subframe optical motion blur.",
+      "tags": [
+        "WebGL2",
+        "GSAP",
+        "60 FPS",
+        "Client Render"
+      ],
+      "entryUrl": "/recrations/ribbon-text/index.html",
+      "outputs": [],
+      "clientRenderSupported": true,
+      "readmeUrl": "/data/readmes/ribbon-text.md"
+    },
+    {
+      "id": "side-in-and-out",
+      "slug": "side-in-and-out",
+      "folderName": "side-in-and-out",
+      "title": "Side-In & Out — 16:9 Customizable Kinetic Studio",
+      "description": "16:9 (1920×1080 / 1280×720) @ 60 FPS WebGL2 + GSAP kinetic typography Studio (http://127.0.0.1:3471), keeping the CONCEPTZILLA sequence as the default preset while letting you add/remove beats and customize every text, prefix/suffix, background color or image/video, font family, font color, transition type, and soundtrack.",
+      "tags": [
+        "WebGL2",
+        "GSAP",
+        "60 FPS",
+        "16:9"
+      ],
+      "entryUrl": "/recrations/side-in-and-out/index.html",
+      "outputs": [],
+      "clientRenderSupported": true,
+      "readmeUrl": "/data/readmes/side-in-and-out.md"
+    },
+    {
+      "id": "typography-01",
+      "slug": "typography-01",
+      "folderName": "typography-01",
+      "title": "Typography 01 — N-Line Kinetic Typography Studio",
+      "description": "Custom WebGL2 + GSAP kinetic typography engine & Studio UI supporting arbitrary N-line loops, Google Sans typography, custom Font Color / Background Color pickers, and optional Image or Video backgrounds.",
+      "tags": [
+        "WebGL2",
+        "GSAP",
+        "60 FPS",
+        "16:9"
+      ],
+      "entryUrl": "/recrations/typography-01/index.html",
+      "outputs": [],
+      "clientRenderSupported": true,
+      "readmeUrl": "/data/readmes/typography-01.md"
+    },
+    {
+      "id": "zoom-animate-in",
+      "slug": "zoom-animate-in",
+      "folderName": "zoom-animate-in",
+      "title": "Zoom Animate In — Editable 16:9 Kinetic Studio",
+      "description": "Editable WebGL2 + GSAP kinetic typography Studio (1920×1080 16:9 default):",
+      "tags": [
+        "WebGL2",
+        "GSAP",
+        "16:9",
+        "Client Render"
+      ],
+      "entryUrl": "/recrations/zoom-animate-in/index.html",
+      "outputs": [],
+      "clientRenderSupported": true,
+      "readmeUrl": "/data/readmes/zoom-animate-in.md"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "motion-3dwebsite-overview",
+      "category": "motion",
+      "filename": "3dwebsite-overview.md",
+      "relativePath": "motion/3dwebsite-overview.md",
+      "title": "3dwebsite-overview",
+      "description": "A 14.5 second 3D fly-over of my landing page, 1440x1152 at 60fps. The page lies flat on a bright studio floor (#f9fbfb in the middle, #f2f3f6 in the corners) with a soft wide shadow around it and 24px rounded corners. One continuous camera, never a cut: it starts low over the hero and glides backwards down the page at one steady speed while looking up it, rises straight overhead to show the whole page as one strip, dives into the hero and lands it as a card under a two-line title. Focus is razor thin in front of the subject and almost none behind it, so everything near the lens melts. Cards float a little above the page with soft shadows; photos, chips and the testimonial lift off and stand up toward the lens as the camera passes them. Four small tiles of my logo lift off beside the hero button and stay with the film until the end card. The title is Geist 500, the italic tail Instrument Serif.",
+      "contentUrl": "/data/prompts/motion-3dwebsite-overview.md"
+    },
+    {
+      "id": "motion-testwebsite01",
+      "category": "motion",
+      "filename": "Testwebsite01.md",
+      "relativePath": "motion/Testwebsite01.md",
+      "title": "Testwebsite01",
+      "description": "A 15-second showreel for my website (paste the URL). Use the live site's real assets (logo, screenshots, copy) wherever they fit. Never invent features or numbers.",
+      "contentUrl": "/data/prompts/motion-testwebsite01.md"
+    }
+  ]
+}

@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="/client-render-shim.js" data-slug="side-in-and-out"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Side-In &amp; Out — 16:9 Kinetic Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/recrations/side-in-and-out/src/styles.css" />
+  <style>
+    html, body {
+      height: 100%;
+      background: #07090e;
+      color: #edf1f7;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+    .app { display: grid; grid-template-columns: 400px 1fr; height: 100vh; }
+    .sidebar {
+      background: #0d1017;
+      border-right: 1px solid #1e2433;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .sb-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid #1b2130;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f131c;
+    }
+    .sidebar h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .sub { font-size: 11px; color: #7f8ba3; margin-top: 2px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #1b2130;
+    }
+    .tab-btn {
+      background: #151a26;
+      color: #8f9bb3;
+      border: 1px solid #232b3e;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #cffd00; color: #000; border-color: transparent; font-weight: 700; }
+    .sb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sb-scroll::-webkit-scrollbar { width: 6px; }
+    .sb-scroll::-webkit-scrollbar-track { background: #0d1017; }
+    .sb-scroll::-webkit-scrollbar-thumb { background: #262f44; border-radius: 99px; }
+    .tab-pane { display: none; flex-direction: column; gap: 10px; }
+    .tab-pane.active { display: flex; }
+    .card {
+      background: #131823;
+      border: 1px solid #202738;
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #7c89a3; font-weight: 600; }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 11px; color: #9aa7c0; font-weight: 500; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+    input[type="text"], input[type="number"], select {
+      background: #0a0d14;
+      color: #eef2f8;
+      border: 1px solid #252e42;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      width: 100%;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      border-color: #cffd00;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 30px;
+      border: 1px solid #252e42;
+      border-radius: 7px;
+      background: #0a0d14;
+      padding: 2px;
+      cursor: pointer;
+    }
+    button {
+      background: #1b2232;
+      color: #e2e8f0;
+      border: 1px solid #2a344c;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: #232c40; }
+    button.primary {
+      background: linear-gradient(135deg, #cffd00, #9ec800);
+      color: #000;
+      border-color: transparent;
+      font-weight: 700;
+      padding: 9px;
+    }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .sb-foot {
+      padding: 12px 16px 14px;
+      border-top: 1px solid #1b2130;
+      background: #0f131c;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 28px;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 45%, #131822 0%, #07090e 72%);
+    }
+    .viewport {
+      width: 100%;
+      max-width: 940px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.07);
+      position: relative;
+      background: #000;
+    }
+    .transport {
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #111520;
+      border: 1px solid #202738;
+      border-radius: 12px;
+      padding: 9px 14px;
+    }
+    .transport input[type="range"] { flex: 1; accent-color: #cffd00; }
+    .time-readout { font-size: 12px; font-variant-numeric: tabular-nums; color: #9fb0cc; min-width: 96px; text-align: right; }
+    .log {
+      background: #080a10;
+      border: 1px solid #1b2232;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 10.5px;
+      color: #8b99b3;
+      max-height: 76px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    a.dl-link {
+      display: none;
+      text-align: center;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  </style>
+  <script src="/recrations/side-in-and-out/vendor/gsap.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sb-head">
+        <div>
+          <h1>Side-In &amp; Out (16:9)</h1>
+          <p class="sub">CONCEPTZILLA preset · Edit every text, color, font &amp; wipe.</p>
+        </div>
+        <button id="reset-btn">Reset</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="beats">Beats &amp; Wipes</button>
+        <button class="tab-btn" data-tab="media">BG &amp; Audio</button>
+      </div>
+
+      <div class="sb-scroll">
+        <div id="tab-beats" class="tab-pane active">
+          <div class="card">
+            <div class="row" style="align-items:center;">
+              <div class="field">
+                <label>Repeat Cycles</label>
+                <select id="repeat-cycles">
+                  <option value="2">2 Cycles (10.4s)</option>
+                  <option value="1">1 Cycle (5.2s)</option>
+                </select>
+              </div>
+              <button id="add-beat-btn" style="margin-top:14px;">+ Add Beat</button>
+            </div>
+          </div>
+          <div id="beats-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <div id="tab-media" class="tab-pane">
+          <div class="card">
+            <div class="card-title">Custom Background (Optional)</div>
+            <div class="field">
+              <label>Mode</label>
+              <select id="bg-type">
+                <option value="none">Per-Beat Solid Colors (Default)</option>
+                <option value="image">Custom Image BG</option>
+                <option value="video">Custom Video BG</option>
+              </select>
+            </div>
+            <div class="field"><label>Upload Image / Video</label><input id="bg-file" type="file" accept="image/*,video/*" style="font-size:11px;" /></div>
+            <div class="field"><label>Or Media URL</label><input id="bg-url" type="text" placeholder="/uploads/... or https://..." /></div>
+            <div class="field"><label>Dim Overlay (<span id="bg-dim-val">0.35</span>)</label><input id="bg-dim-range" type="range" min="0" max="0.85" step="0.05" value="0.35" /></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Soundtrack</div>
+            <select id="audio-mode">
+              <option value="preset">Original Preset Audio</option>
+              <option value="custom">Custom Audio File</option>
+              <option value="mute">Muted</option>
+            </select>
+            <input id="audio-file" type="file" accept="audio/*" style="font-size:11px;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="sb-foot">
+        <div class="row" style="align-items:center;">
+          <select id="res-select">
+            <option value="1920x1080">1920 × 1080 (16:9 FHD)</option>
+            <option value="1280x720">1280 × 720 (16:9 HD)</option>
+            <option value="720x540">720 × 540 (4:3 Classic)</option>
+          </select>
+          <button id="export-btn" class="primary">Export 60 FPS</button>
+        </div>
+        <a id="dl-link" class="dl-link" href="#" download>Download MP4</a>
+        <div id="log" class="log">Loading condensed fonts...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="viewport" class="viewport">
+        <div id="wrap" class="cz-wrap">
+          <div id="stage" class="cz-stage">
+            <img id="bg-img" class="bg-media-layer" alt="" />
+            <video id="bg-video" class="bg-media-layer" muted loop playsinline preload="auto"></video>
+            <div id="bg-dim"></div>
+            <canvas id="gl-bg" width="960" height="540"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="play-btn">Play</button>
+        <input id="scrubber" type="range" min="0" max="10.40" step="0.01" value="0" />
+        <span id="time-readout" class="time-readout">0.00 / 10.40s</span>
+      </div>
+      <audio id="bg-audio" src="/recrations/side-in-and-out/assets/audio.m4a" preload="auto"></audio>
+    </main>
+  </div>
+
+  <script type="module">
+    import { DEFAULT_CONFIG, mergeConfig } from '/recrations/side-in-and-out/src/config.js';
+    import { SideInOutEngine } from '/recrations/side-in-and-out/src/engine.js';
+
+    const viewport = document.getElementById('viewport');
+    const wrap = document.getElementById('wrap');
+    const stage = document.getElementById('stage');
+    const bgImg = document.getElementById('bg-img');
+    const bgVideo = document.getElementById('bg-video');
+    const bgDim = document.getElementById('bg-dim');
+    const canvasEl = document.getElementById('gl-bg');
+    const playBtn = document.getElementById('play-btn');
+    const scrubber = document.getElementById('scrubber');
+    const timeReadout = document.getElementById('time-readout');
+    const audio = document.getElementById('bg-audio');
+    const logEl = document.getElementById('log');
+    const exportBtn = document.getElementById('export-btn');
+    const dlLink = document.getElementById('dl-link');
+    const resSelect = document.getElementById('res-select');
+
+    let state = mergeConfig(DEFAULT_CONFIG);
+
+    function fitStage() {
+      const rect = viewport.getBoundingClientRect();
+      wrap.style.width = `${rect.width}px`;
+      wrap.style.height = `${rect.height}px`;
+      stage.style.transform = `scale(${Math.min(rect.width / 960, rect.height / 540)})`;
+    }
+    new ResizeObserver(fitStage).observe(viewport);
+    fitStage();
+
+    const engine = new SideInOutEngine({ stageEl: stage, canvasEl, gsap: window.gsap });
+    await engine.init();
+    logEl.textContent = 'Ready. Edit beats or Export 60 FPS MP4.';
+
+    async function uploadFile(file) {
+      const buf = await file.arrayBuffer();
+      const res = await fetch('/api/upload-media', {
+        method: 'POST',
+        headers: { 'x-filename': encodeURIComponent(file.name), 'Content-Type': 'application/octet-stream' },
+        body: buf,
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Upload failed');
+      return json.url;
+    }
+
+    function applyBgAndAudio() {
+      bgImg.style.display = 'none';
+      bgVideo.style.display = 'none';
+      bgDim.style.opacity = '0';
+      if (state.bgType === 'image' && state.bgUrl) {
+        bgImg.src = state.bgUrl;
+        bgImg.style.display = 'block';
+        bgDim.style.opacity = String(state.bgDimOpacity);
+      } else if (state.bgType === 'video' && state.bgUrl) {
+        if (bgVideo.src !== location.origin + state.bgUrl && bgVideo.src !== state.bgUrl) bgVideo.src = state.bgUrl;
+        bgVideo.style.display = 'block';
+        bgDim.style.opacity = String(state.bgDimOpacity);
+      }
+      if (state.audioMode === 'mute') audio.muted = true;
+      else if (state.audioMode === 'custom' && state.audioUrl) { audio.muted = false; audio.src = state.audioUrl; }
+      else { audio.muted = false; if (!audio.src.endsWith('/recrations/side-in-and-out/assets/audio.m4a')) audio.src = '/recrations/side-in-and-out/assets/audio.m4a'; }
+    }
+
+    let timer = null;
+    function recompile() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        applyBgAndAudio();
+        engine.compile(state);
+        scrubber.max = String(engine.getDuration().toFixed(2));
+        updateUI(Math.min(curT, engine.getDuration()));
+      }, 60);
+    }
+
+    function renderBeatsUI() {
+      const list = document.getElementById('beats-list');
+      list.innerHTML = '';
+      state.beats.forEach((b, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-head">
+            <span class="card-title">Beat ${idx + 1}</span>
+            ${state.beats.length > 1 ? '<button class="del-btn" style="padding:2px 8px;font-size:11px;">Remove</button>' : ''}
+          </div>
+          <div class="row3">
+            <div class="field"><label>Prefix</label><input class="b-pre" type="text" value="${b.prefix || ''}" /></div>
+            <div class="field"><label>Main Text</label><input class="b-txt" type="text" value="${b.text || ''}" /></div>
+            <div class="field"><label>Suffix</label><input class="b-suf" type="text" value="${b.suffix || ''}" /></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label>BG Color</label><input class="b-bg" type="color" value="${b.bgColor}" /></div>
+            <div class="field"><label>Font Color</label><input class="b-fg" type="color" value="${b.fontColor}" /></div>
+            <div class="field"><label>Dur (s)</label><input class="b-dur" type="number" step="0.05" min="0.4" value="${b.duration}" /></div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Font</label>
+              <select class="b-font">
+                <option value="BebasNeue" ${b.fontFamily === 'BebasNeue' ? 'selected' : ''}>Bebas Neue</option>
+                <option value="SixCaps" ${b.fontFamily === 'SixCaps' ? 'selected' : ''}>Six Caps (Ultra-Narrow)</option>
+                <option value="InterDisplay" ${b.fontFamily === 'InterDisplay' ? 'selected' : ''}>Inter Display</option>
+                <option value="GoogleSans" ${b.fontFamily === 'GoogleSans' ? 'selected' : ''}>Google Sans</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Transition</label>
+              <select class="b-tr">
+                <option value="rtl" ${b.transition === 'rtl' ? 'selected' : ''}>RTL Wipe + Invert</option>
+                <option value="ltr" ${b.transition === 'ltr' ? 'selected' : ''}>LTR Wipe</option>
+                <option value="top-down" ${b.transition === 'top-down' ? 'selected' : ''}>Top-Down Wipe</option>
+                <option value="word-reveal" ${b.transition === 'word-reveal' ? 'selected' : ''}>Word Skew Reveal</option>
+                <option value="fold" ${b.transition === 'fold' ? 'selected' : ''}>3D Fold-Flip</option>
+              </select>
+            </div>
+          </div>
+        `;
+        card.querySelector('.b-pre').addEventListener('input', (e) => { b.prefix = e.target.value; recompile(); });
+        card.querySelector('.b-txt').addEventListener('input', (e) => { b.text = e.target.value; recompile(); });
+        card.querySelector('.b-suf').addEventListener('input', (e) => { b.suffix = e.target.value; recompile(); });
+        card.querySelector('.b-bg').addEventListener('input', (e) => { b.bgColor = e.target.value; recompile(); });
+        card.querySelector('.b-fg').addEventListener('input', (e) => { b.fontColor = e.target.value; recompile(); });
+        card.querySelector('.b-dur').addEventListener('input', (e) => { b.duration = Number(e.target.value) || 0.8; recompile(); });
+        card.querySelector('.b-font').addEventListener('change', (e) => { b.fontFamily = e.target.value; recompile(); });
+        card.querySelector('.b-tr').addEventListener('change', (e) => { b.transition = e.target.value; recompile(); });
+        const del = card.querySelector('.del-btn');
+        if (del) del.addEventListener('click', () => { state.beats.splice(idx, 1); renderBeatsUI(); recompile(); });
+        list.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    document.getElementById('repeat-cycles').addEventListener('change', (e) => { state.repeatCycles = Number(e.target.value); recompile(); });
+    document.getElementById('add-beat-btn').addEventListener('click', () => {
+      state.beats.push({ text: 'NEW BEAT', prefix: '', suffix: '', bgColor: '#000000', fontColor: '#CFFD00', fontFamily: 'BebasNeue', transition: 'top-down', duration: 0.85 });
+      renderBeatsUI();
+      recompile();
+    });
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      state = mergeConfig(DEFAULT_CONFIG);
+      document.getElementById('repeat-cycles').value = String(state.repeatCycles);
+      document.getElementById('bg-type').value = state.bgType;
+      document.getElementById('bg-url').value = state.bgUrl;
+      renderBeatsUI();
+      recompile();
+    });
+
+    document.getElementById('bg-type').addEventListener('change', (e) => { state.bgType = e.target.value; recompile(); });
+    document.getElementById('bg-url').addEventListener('input', (e) => { state.bgUrl = e.target.value.trim(); recompile(); });
+    document.getElementById('bg-dim-range').addEventListener('input', (e) => {
+      state.bgDimOpacity = Number(e.target.value);
+      document.getElementById('bg-dim-val').textContent = e.target.value;
+      applyBgAndAudio();
+    });
+    document.getElementById('bg-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.bgUrl = await uploadFile(f);
+      state.bgType = f.type.startsWith('video/') ? 'video' : 'image';
+      document.getElementById('bg-type').value = state.bgType;
+      document.getElementById('bg-url').value = state.bgUrl;
+      recompile();
+    });
+    document.getElementById('audio-mode').addEventListener('change', (e) => { state.audioMode = e.target.value; applyBgAndAudio(); });
+    document.getElementById('audio-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.audioUrl = await uploadFile(f);
+      state.audioMode = 'custom';
+      document.getElementById('audio-mode').value = 'custom';
+      applyBgAndAudio();
+    });
+
+    renderBeatsUI();
+
+    let playing = false;
+    let lastTs = 0;
+    let curT = 0;
+
+    function updateUI(t) {
+      curT = t;
+      engine.seek(t);
+      scrubber.value = String(t.toFixed(2));
+      timeReadout.textContent = `${t.toFixed(2)} / ${engine.getDuration().toFixed(2)}s`;
+    }
+
+    function tick(now) {
+      if (!playing) return;
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      let next = curT + dt;
+      if (next >= engine.getDuration()) { next = 0; audio.currentTime = 0; }
+      updateUI(next);
+      requestAnimationFrame(tick);
+    }
+
+    function setPlaying(p) {
+      playing = p;
+      playBtn.textContent = p ? 'Pause' : 'Play';
+      if (p) {
+        lastTs = performance.now();
+        audio.currentTime = curT;
+        audio.play().catch(() => {});
+        if (state.bgType === 'video') bgVideo.play().catch(() => {});
+        requestAnimationFrame(tick);
+      } else {
+        audio.pause();
+        bgVideo.pause();
+      }
+    }
+
+    playBtn.addEventListener('click', () => setPlaying(!playing));
+    scrubber.addEventListener('input', () => {
+      if (playing) setPlaying(false);
+      updateUI(parseFloat(scrubber.value));
+    });
+
+    const sse = new EventSource('/api/events');
+    sse.addEventListener('log', (e) => {
+      logEl.textContent += `\n${JSON.parse(e.data).line}`;
+      logEl.scrollTop = logEl.scrollHeight;
+    });
+    sse.addEventListener('status', (e) => { exportBtn.disabled = JSON.parse(e.data).busy; });
+    sse.addEventListener('done', (e) => {
+      const { downloadUrl, filename } = JSON.parse(e.data);
+      dlLink.href = downloadUrl;
+      dlLink.download = filename;
+      dlLink.style.display = 'block';
+      logEl.textContent += `\nDone -> ${filename}`;
+    });
+
+    exportBtn.addEventListener('click', async () => {
+      dlLink.style.display = 'none';
+      logEl.textContent = 'Starting 60 FPS export...';
+      const [width, height] = resSelect.value.split('x').map(Number);
+      await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ width, height, fps: 60, config: state }),
+      });
+    });
+  </script>
+</body>
+</html>

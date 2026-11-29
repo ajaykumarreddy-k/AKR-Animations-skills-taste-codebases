@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Side-In &amp; Out — Deterministic Render</title>
+  <link rel="stylesheet" href="/recrations/side-in-and-out/src/styles.css" />
+  <style>
+    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+  </style>
+  <script src="/recrations/side-in-and-out/vendor/gsap.min.js"></script>
+</head>
+<body>
+  <div id="wrap" class="cz-wrap">
+    <div id="stage" class="cz-stage">
+      <img id="bg-img" class="bg-media-layer" alt="" />
+      <video id="bg-video" class="bg-media-layer" muted playsinline preload="auto"></video>
+      <div id="bg-dim"></div>
+      <canvas id="gl-bg" width="960" height="540"></canvas>
+    </div>
+  </div>
+  <script type="module">
+    import { SideInOutEngine } from '/recrations/side-in-and-out/src/engine.js';
+
+    const wrap = document.getElementById('wrap');
+    const stage = document.getElementById('stage');
+    const bgImg = document.getElementById('bg-img');
+    const bgVideo = document.getElementById('bg-video');
+    const bgDim = document.getElementById('bg-dim');
+    const canvasEl = document.getElementById('gl-bg');
+
+    function layout(w, h) {
+      wrap.style.width = `${w}px`;
+      wrap.style.height = `${h}px`;
+      const scale = Math.max(w / 960, h / 540);
+      stage.style.transform = `translate(${(w - 960 * scale) / 2}px, ${(h - 540 * scale) / 2}px) scale(${scale})`;
+    }
+    layout(window.innerWidth, window.innerHeight);
+
+    const engine = new SideInOutEngine({ stageEl: stage, canvasEl, gsap: window.gsap });
+    window.__CZ_READY__ = false;
+    await engine.init();
+    window.__CZ_READY__ = true;
+
+    let activeBgType = 'none';
+
+    window.setupComposition = async ({ width = 1920, height = 1080, config = {} } = {}) => {
+      layout(width, height);
+      engine.compile(config);
+      activeBgType = engine.cfg.bgType || 'none';
+      bgImg.style.display = 'none';
+      bgVideo.style.display = 'none';
+      bgDim.style.opacity = '0';
+
+      if (activeBgType === 'image' && engine.cfg.bgUrl) {
+        await new Promise((res) => { bgImg.onload = res; bgImg.onerror = res; bgImg.src = engine.cfg.bgUrl; });
+        bgImg.style.display = 'block';
+        bgDim.style.opacity = String(engine.cfg.bgDimOpacity ?? 0.35);
+      } else if (activeBgType === 'video' && engine.cfg.bgUrl) {
+        await new Promise((res) => {
+          bgVideo.addEventListener('loadeddata', res, { once: true });
+          bgVideo.addEventListener('error', res, { once: true });
+          bgVideo.src = engine.cfg.bgUrl;
+          bgVideo.load();
+        });
+        bgVideo.style.display = 'block';
+        bgDim.style.opacity = String(engine.cfg.bgDimOpacity ?? 0.35);
+      }
+    };
+
+    window.seekFrameDeterministic = async (t) => {
+      if (activeBgType === 'video' && bgVideo.duration > 0) {
+        const target = t % bgVideo.duration;
+        if (Math.abs(bgVideo.currentTime - target) > 0.015) {
+          await new Promise((res) => {
+            bgVideo.addEventListener('seeked', res, { once: true });
+            bgVideo.currentTime = target;
+          });
+        }
+      }
+      engine.seek(t);
+    };
+
+    window.getDuration = () => engine.getDuration();
+  </script>
+</body>
+</html>
